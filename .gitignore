@@ -64,7 +64,7 @@ ml/models/saved/*
 # User uploads & Temporary files
 backend/uploads/*
 !backend/uploads/.gitkeep
-uploads/
+/uploads/
 tmp/
 temp/
 
