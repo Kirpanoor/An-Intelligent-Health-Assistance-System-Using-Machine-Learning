@@ -225,9 +225,9 @@ async def create_assessment(
             "quality_notes": check_res["quality_notes"]
         })
 
-    # 4. Run real ML inference on primary validated image
+    # 4. Run real ML inference on primary validated image (Standard fast inference)
     primary_image_bytes = validated_image_data[0]["bytes"]
-    inf_result = MLService.run_inference(primary_image_bytes, include_gradcam=True)
+    inf_result = MLService.run_inference(primary_image_bytes, include_gradcam=False)
 
     # 5. Construct and evaluate symptoms with deterministic safety engine
     symptoms_input = SymptomQuestionnaireInput(

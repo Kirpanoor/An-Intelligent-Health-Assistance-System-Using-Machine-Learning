@@ -25,9 +25,14 @@ from app.schemas.review import (
 from app.services.ml_service import MLService
 
 
-def build_assessment_detail(assessment: SkinAssessment, db: Session) -> SkinAssessmentDetail:
+def build_assessment_detail(
+    assessment: SkinAssessment,
+    db: Session,
+    include_gradcam: bool = False
+) -> SkinAssessmentDetail:
     """
     Constructs a comprehensive SkinAssessmentDetail object from ORM entities.
+    Grad-CAM attention visualization is strictly on-demand for authorized clinician review.
     """
     red_flag_reasons: List[str] = []
     if assessment.safety_notes:
@@ -87,9 +92,9 @@ def build_assessment_detail(assessment: SkinAssessment, db: Session) -> SkinAsse
     pred_detail: Optional[ModelPredictionDetail] = None
     model_version = settings.ML_MODEL_VERSION
     if pred_record:
-        # Check if primary image exists on disk to provide explainability for doctor review
+        # Generate Grad-CAM ON DEMAND only when explicitly requested (e.g. for doctor review)
         img_path = None
-        if assessment.images and len(assessment.images) > 0:
+        if include_gradcam and assessment.images and len(assessment.images) > 0:
             first_img = assessment.images[0]
             candidate_path = Path(settings.UPLOAD_DIR) / first_img.image_path
             if candidate_path.exists():
@@ -254,7 +259,8 @@ def build_doctor_review_detail(referral: Referral, db: Session) -> DoctorReviewD
     patient_gender = patient.gender if patient else None
     patient_dob = patient.date_of_birth if patient else None
 
-    assessment_detail = build_assessment_detail(referral.assessment, db)
+    # On-demand Grad-CAM attention visualization generated strictly for authorized doctor review
+    assessment_detail = build_assessment_detail(referral.assessment, db, include_gradcam=True)
     
     red_flags = assessment_detail.safety.red_flag_reasons
     is_urgent_or_emergency = assessment_detail.safety.triage_level in [
