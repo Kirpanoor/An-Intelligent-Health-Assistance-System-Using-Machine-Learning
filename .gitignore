@@ -55,7 +55,12 @@ ml/data/processed/*
 !ml/data/processed/.gitkeep
 ml/models/saved/*
 !ml/models/saved/.gitkeep
+!ml/models/saved/best_model.pt
+!ml/models/saved/class_names.json
+!ml/models/saved/metrics.json
+!ml/models/saved/training_config.json
 *.pt
+!ml/models/saved/best_model.pt
 *.pth
 *.h5
 *.onnx
@@ -64,6 +69,10 @@ ml/models/saved/*
 # User uploads & Temporary files
 backend/uploads/*
 !backend/uploads/.gitkeep
+**/uploads/*
+!**/uploads/.gitkeep
+backend/backend/
+uploads/
 /uploads/
 tmp/
 temp/

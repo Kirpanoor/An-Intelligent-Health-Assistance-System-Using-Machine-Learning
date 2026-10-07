@@ -44,11 +44,12 @@
 - [ ] **Task 1.4:** Build initial backend skeleton (FastAPI) with health check and modular folder hierarchy.
 - [ ] **Task 1.5:** Build initial modern, responsive frontend skeleton (Vite + React) with rich aesthetics.
 - [ ] **Task 1.6:** Verify end-to-end local startup and pass automated unit/smoke tests.
-- [ ] **Task 2.1:** Implement relational database models (User, Patient, Doctor, Assessment, AuditLog).
-- [ ] **Task 2.2:** Build JWT authentication, Argon2/Bcrypt password hashing, and RBAC middleware.
-- [ ] **Task 3.1:** Implement patient skin assessment UI with responsive camera/upload support and preview.
-- [ ] **Task 3.2:** Develop image quality gate (blur detection, illumination bounds, format validation).
-- [ ] **Task 3.3:** Build structured adaptive symptom questionnaire supporting explicit "Not Sure" states.
+- [x] **Task 2.1:** Implement relational database models (User, Patient, Doctor, Assessment, AuditLog).
+- [x] **Task 2.2:** Build JWT authentication, Argon2/Bcrypt password hashing, and RBAC middleware.
+- [x] **Task 3.1:** Implement patient skin assessment UI with responsive camera/upload support and preview (1-3 images).
+- [x] **Task 3.2:** Develop image quality gate (blur detection, illumination bounds, format validation, resolution checks).
+- [x] **Task 3.3:** Build structured adaptive symptom questionnaire supporting explicit "Not Sure" states distinct from "No".
+- [x] **Task 3.4:** Implement secure assessment creation, patient data isolation, history retrieval, and truthful AI status.
 - [ ] **Task 4.1:** Establish reproducible dataset ingestion pipeline with patient-level splitting.
 - [ ] **Task 4.2:** Train and evaluate verifiable baseline ML classification model.
 - [ ] **Task 4.3:** Build inference service with confidence calibration (temperature scaling).
@@ -75,4 +76,7 @@
 
 | Date | Phase | Changes / Milestones Completed | Status |
 | :--- | :--- | :--- | :--- |
-| **2026-09-29** | Phase 1 | Environment discovery, git initialization, architecture docs, .env.example, .gitignore created | **In Progress** |
+| **2026-09-29** | Phase 1 | Environment discovery, git initialization, architecture docs, .env.example, .gitignore created | **Completed** |
+| **2026-09-30** | Phase 2 | Relational schema, SQLite DB, Argon2/Bcrypt auth, JWT tokens, RBAC endpoints & 56 automated tests | **Completed** |
+| **2026-09-30** | Phase 3 | Patient Dashboard, 1-3 image upload with optical quality check, symptom questionnaire, safety triage, history retrieval, data isolation & 71 tests passing | **Completed** |
+

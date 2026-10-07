@@ -113,6 +113,106 @@ class SafetyEngine:
             return False, f"Image processing error: {str(e)}", 0.0
 
     @classmethod
+    def detailed_image_check(cls, image_bytes: bytes) -> dict:
+        """
+        Runs comprehensive physical optical validation and returns structured metrics.
+        """
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as img:
+                fmt = img.format
+                width, height = img.size
+
+                if fmt not in ["JPEG", "PNG", "JPG"]:
+                    return {
+                        "quality_passed": False,
+                        "quality_notes": f"Unsupported image format: {fmt}. Please provide JPEG or PNG.",
+                        "blur_score": 0.0,
+                        "illumination_mean": 0.0,
+                        "width": width,
+                        "height": height,
+                        "format": fmt or "UNKNOWN"
+                    }
+
+                if width < 150 or height < 150:
+                    return {
+                        "quality_passed": False,
+                        "quality_notes": f"Resolution too low ({width}x{height}px). Minimum 150x150 required.",
+                        "blur_score": 0.0,
+                        "illumination_mean": 0.0,
+                        "width": width,
+                        "height": height,
+                        "format": fmt
+                    }
+
+                gray = img.convert("L")
+                arr = np.array(gray, dtype=np.float32)
+                mean_brightness = float(np.mean(arr))
+
+                if mean_brightness < 30.0:
+                    return {
+                        "quality_passed": False,
+                        "quality_notes": "Image is underexposed (too dark). Retake photo under adequate illumination.",
+                        "blur_score": 0.0,
+                        "illumination_mean": round(mean_brightness, 2),
+                        "width": width,
+                        "height": height,
+                        "format": fmt
+                    }
+
+                if mean_brightness > 235.0:
+                    return {
+                        "quality_passed": False,
+                        "quality_notes": "Image is severely overexposed/washed out. Avoid direct flash glare.",
+                        "blur_score": 0.0,
+                        "illumination_mean": round(mean_brightness, 2),
+                        "width": width,
+                        "height": height,
+                        "format": fmt
+                    }
+
+                laplacian = (
+                    arr[:-2, 1:-1] +
+                    arr[2:, 1:-1] +
+                    arr[1:-1, :-2] +
+                    arr[1:-1, 2:] -
+                    4 * arr[1:-1, 1:-1]
+                )
+                variance = float(np.var(laplacian))
+
+                if variance < settings.LAPLACIAN_BLUR_THRESHOLD:
+                    return {
+                        "quality_passed": False,
+                        "quality_notes": f"Image appears blurry or out-of-focus (sharpness score: {variance:.1f}). Please stabilize the camera and retake a sharp photo.",
+                        "blur_score": round(variance, 2),
+                        "illumination_mean": round(mean_brightness, 2),
+                        "width": width,
+                        "height": height,
+                        "format": fmt
+                    }
+
+                return {
+                    "quality_passed": True,
+                    "quality_notes": f"Image passed focus and illumination quality gates (sharpness: {variance:.1f}, brightness: {mean_brightness:.1f}).",
+                    "blur_score": round(variance, 2),
+                    "illumination_mean": round(mean_brightness, 2),
+                    "width": width,
+                    "height": height,
+                    "format": fmt
+                }
+
+        except Exception as e:
+            return {
+                "quality_passed": False,
+                "quality_notes": f"Image processing error: {str(e)}",
+                "blur_score": 0.0,
+                "illumination_mean": 0.0,
+                "width": 0,
+                "height": 0,
+                "format": "UNKNOWN"
+            }
+
+
+    @classmethod
     def synthesize_safety_summary(
         cls,
         symptoms: SymptomQuestionnaireInput,

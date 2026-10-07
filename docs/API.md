@@ -61,26 +61,39 @@ All endpoints adhere to standard REST semantics and return JSON bodies.
 - **`POST /api/v1/assessments`**
   - **Auth:** Bearer Token (`ROLE_PATIENT`).
   - **Payload:** `multipart/form-data`:
-    - `image`: Binary file (`image/jpeg`, `image/png`).
-    - `symptoms`: JSON string `{ "duration_weeks": 3, "itch": true, "pain_score": 2, "bleeding": false, "rapid_growth": false }`
-  - **Response 201:**
-    ```json
-    {
-      "assessment_id": "c8b417e9-...",
-      "timestamp": "2026-09-29T10:15:00Z",
-      "triage_level": "ROUTINE_CONSULTATION",
-      "safety_status": "PASSED_QUALITY_GATE",
-      "model_indication": "Patterns consistent with Benign Keratotic Lesion",
-      "calibrated_confidence": 0.88,
-      "uncertainty_flag": false,
-      "disclaimer": "This is an educational triage estimation and not a definitive medical diagnosis. Consult a doctor.",
-      "has_explainability": true
-    }
-    ```
+    - `images`: 1 to 3 binary files (`image/jpeg`, `image/png`).
+    - `duration_weeks`: Optional integer.
+    - `duration_not_sure`: boolean.
+    - `itching`: `YES | NO | NOT_SURE`.
+    - `pain_score`: 0 to 10 integer.
+    - `pain_not_sure`: boolean.
+    - `spontaneous_bleeding`: `YES | NO | NOT_SURE` (Safety critical red flag).
+    - `rapid_growth_or_change`: `YES | NO | NOT_SURE` (Safety critical red flag).
+    - `elevation_change`: `YES | NO | NOT_SURE`.
+    - `additional_notes`: Optional string.
+  - **Response 201:** `SkinAssessmentDetail` record with triage level, optical quality metrics, symptom response record, and truthful ML model status.
+
+- **`POST /api/v1/assessments/precheck-image`**
+  - **Auth:** Bearer Token (Authenticated user).
+  - **Payload:** `multipart/form-data` with `image`.
+  - **Response 200:** `{ "quality_passed": true, "quality_notes": "...", "blur_score": 142.5, "illumination_mean": 128.4, "width": 800, "height": 600 }`.
+
 - **`GET /api/v1/assessments`**
-  - **Description:** Returns paginated list of historical assessments for authenticated patient.
+  - **Auth:** Bearer Token (`ROLE_PATIENT`).
+  - **Description:** Returns list of historical assessments for authenticated patient with strict patient data isolation.
+
 - **`GET /api/v1/assessments/{id}`**
-  - **Description:** Returns detailed assessment with symptoms, images, and Grad-CAM attention map URL.
+  - **Auth:** Bearer Token (Owner Patient, Doctor, or Admin).
+  - **Description:** Returns full assessment record with image metadata, symptoms, triage summary, and safety disclaimers.
+
+- **`GET /api/v1/assessments/{id}/images/{img_id}`**
+  - **Auth:** Bearer Token (Owner Patient, Doctor, or Admin).
+  - **Description:** Securely serves the stored clinical image file.
+
+- **`POST /api/v1/assessments/evaluate-safety`**
+  - **Auth:** Public / Stateless.
+  - **Description:** Evaluates symptoms and image quality without database persistence (Phase 1 compatibility).
+
 
 ### 2.4. Doctor Review & Clinical Oversight (`/api/v1/doctor`)
 - **`GET /api/v1/doctor/referrals`**

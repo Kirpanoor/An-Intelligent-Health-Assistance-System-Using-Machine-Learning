@@ -1,0 +1,20 @@
+# ML Pipeline Requirements — PAD-UFES-20 Skin Classifier
+# Windows / Python 3.13 / CPU
+
+torch==2.12.1
+torchvision==0.27.1
+
+pandas>=2.3.0
+numpy>=2.0.0
+Pillow>=12.0.0
+scikit-learn>=1.7.0
+scipy>=1.16.0
+
+albumentations>=2.0.0
+
+tqdm>=4.66.0
+matplotlib>=3.10.0
+seaborn>=0.13.0
+
+onnx>=1.17.0
+onnxruntime>=1.20.0

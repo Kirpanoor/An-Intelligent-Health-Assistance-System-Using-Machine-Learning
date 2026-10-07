@@ -1,0 +1,18 @@
+{
+  "class_names": [
+    "BCC",
+    "SCC",
+    "ACK",
+    "SEK",
+    "MEL",
+    "NEV"
+  ],
+  "class_map": {
+    "BCC": 0,
+    "SCC": 1,
+    "ACK": 2,
+    "SEK": 3,
+    "MEL": 4,
+    "NEV": 5
+  }
+}

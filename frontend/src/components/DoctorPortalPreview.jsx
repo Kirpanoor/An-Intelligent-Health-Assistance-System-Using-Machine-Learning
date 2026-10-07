@@ -161,12 +161,15 @@ export default function DoctorPortalPreview() {
             </p>
           </div>
 
-          {/* Doctor Annotation & Override Form */}
+          {/* Doctor Annotation & Independent Review Form */}
           <div>
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <FileEdit size={14} />
               <span>Clinical Evaluation & Recommendation Notes:</span>
             </label>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+              Professional review and recommendations are recorded separately from the original AI prediction and safety-engine result.
+            </p>
             <textarea
               className="form-control"
               rows={3}
@@ -178,7 +181,7 @@ export default function DoctorPortalPreview() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Doctor Override Triage:</span>
+                <span style={{ color: 'var(--text-muted)' }}>Doctor Independent Assessment:</span>
                 <select
                   value={overrideTriage}
                   onChange={(e) => setOverrideTriage(e.target.value)}
@@ -194,7 +197,7 @@ export default function DoctorPortalPreview() {
               <button
                 className="btn btn-primary"
                 type="button"
-                onClick={() => alert(`Review saved for ${current.patientName}. Action and override recorded in immutable audit log.`)}
+                onClick={() => alert(`Review saved for ${current.patientName}. Professional review and recommendations are recorded separately from the original AI prediction and safety-engine result.`)}
               >
                 Sign & Save Clinical Review
               </button>

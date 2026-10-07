@@ -1,0 +1,67 @@
+# ==============================================================================
+# Render Blueprint Specification — Intelligent Health Assistance System
+# ==============================================================================
+# Docs: https://render.com/docs/blueprint-spec
+# ==============================================================================
+
+version: "1"
+
+databases:
+  - name: ihas-database
+    databaseName: health_system
+    user: ihas_user
+    plan: free
+    region: oregon
+
+services:
+  # ── 1. Backend Web Service (FastAPI + PyTorch + PostgreSQL) ──
+  - type: web
+    name: ihas-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "pip install --upgrade pip && pip install -r backend/requirements.txt"
+    startCommand: "cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ihas-database
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: FRONTEND_ORIGIN
+        value: "https://ihas-frontend.onrender.com"
+      - key: CORS_ORIGINS
+        value: "https://ihas-frontend.onrender.com"
+      - key: ML_MODEL_VERSION
+        value: "v1.0.0-mobilenetv3s"
+      - key: CONFIDENCE_THRESHOLD_UNSURE
+        value: "0.60"
+      - key: CONFIDENCE_THRESHOLD_HIGH
+        value: "0.85"
+
+  # ── 2. Frontend Static Site (React + Vite SPA) ──
+  - type: web
+    name: ihas-frontend
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: "cd frontend && npm install && npm run build"
+    staticPublishPath: "frontend/dist"
+    routes:
+      - type: rewrite
+        source: "/*"
+        destination: "/index.html"
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: ihas-backend
+          property: host

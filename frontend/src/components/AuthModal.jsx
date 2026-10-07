@@ -1,0 +1,455 @@
+import React, { useState } from 'react';
+import { X, Lock, Mail, User, Shield, AlertCircle, CheckCircle2, Loader2, Sparkles, Stethoscope } from 'lucide-react';
+import { apiUrl } from '../apiConfig.js';
+
+export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole = 'PATIENT' }) {
+  const [isRegister, setIsRegister] = useState(false);
+  const [role, setRole] = useState(defaultRole);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [licenseNumber, setLicenseNumber] = useState('');
+  const [specialization, setSpecialization] = useState('Dermatology & Cutaneous Oncology');
+  const [clinicName, setClinicName] = useState('Metro Dermatology & Skin Surgery Center');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  if (!isOpen) return null;
+
+  const handleQuickDemoPatient = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      let loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo.patient@health.internal', password: 'Password123!' })
+      });
+
+      if (!loginRes.ok) {
+        await fetch(apiUrl('/api/v1/auth/register'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'demo.patient@health.internal',
+            password: 'Password123!',
+            full_name: 'Alice Johnson (Demo Patient)',
+            role: 'PATIENT'
+          })
+        });
+
+        loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'demo.patient@health.internal', password: 'Password123!' })
+        });
+      }
+
+      if (loginRes.ok) {
+        const data = await loginRes.json();
+        onAuthSuccess(data);
+        onClose();
+      } else {
+        const err = await loginRes.json();
+        setError(err.detail || 'Demo login failed.');
+      }
+    } catch (err) {
+      setError(err.message || 'Network error.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleQuickDemoDoctor = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      let loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+      });
+
+      if (!loginRes.ok) {
+        await fetch(apiUrl('/api/v1/auth/register'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'demo.doctor@health.internal',
+            password: 'Password123!',
+            full_name: 'Dr. Sarah Mitchell, MD',
+            role: 'DOCTOR',
+            license_number: 'MD-DERM-2026-991',
+            specialization: 'Dermatology & Cutaneous Oncology',
+            clinic_name: 'Metro Dermatology & Skin Surgery Center'
+          })
+        });
+
+        loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+        });
+      }
+
+      if (loginRes.ok) {
+        const data = await loginRes.json();
+        onAuthSuccess(data);
+        onClose();
+      } else {
+        const err = await loginRes.json();
+        setError(err.detail || 'Demo clinician login failed.');
+      }
+    } catch (err) {
+      setError(err.message || 'Network error.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      if (isRegister) {
+        const regPayload = {
+          email,
+          password,
+          full_name: fullName,
+          role
+        };
+        if (role === 'DOCTOR') {
+          regPayload.license_number = licenseNumber || 'DOC-LIC-2026';
+          regPayload.specialization = specialization || 'Dermatology';
+          regPayload.clinic_name = clinicName || 'Health Center';
+        }
+
+        const regRes = await fetch(apiUrl('/api/v1/auth/register'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(regPayload)
+        });
+
+        if (!regRes.ok) {
+          const err = await regRes.json();
+          throw new Error(err.detail || 'Registration failed');
+        }
+      }
+
+      // Login
+      const loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      if (!loginRes.ok) {
+        const err = await loginRes.json();
+        throw new Error(err.detail || 'Login failed');
+      }
+
+      const tokenData = await loginRes.json();
+      onAuthSuccess(tokenData);
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Authentication error.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{
+      position: 'fixed',
+      top: 0, left: 0, right: 0, bottom: 0,
+      backgroundColor: 'rgba(0, 0, 0, 0.82)',
+      backdropFilter: 'blur(8px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1100,
+      padding: '1.5rem'
+    }}>
+      <div className="glass-panel animate-fade-in" style={{
+        maxWidth: '480px',
+        width: '100%',
+        maxHeight: '90vh',
+        overflowY: 'auto',
+        background: '#0f172a',
+        border: '1px solid rgba(2, 132, 199, 0.35)',
+        padding: '2rem',
+        borderRadius: 'var(--radius-xl)'
+      }}>
+        {/* Modal Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
+          <div>
+            <span className="badge badge-blue" style={{ marginBottom: '0.4rem' }}>
+              {isRegister ? 'Account Registration' : 'System Authentication'}
+            </span>
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 800 }}>
+              {isRegister ? 'Create New Account' : 'Sign in to Health Portal'}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Quick Demo Login Options */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+          <button
+            onClick={handleQuickDemoPatient}
+            disabled={loading}
+            type="button"
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              padding: '0.65rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(2, 132, 199, 0.15)',
+              border: '1px solid rgba(2, 132, 199, 0.4)',
+              color: '#38bdf8',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Sparkles size={15} />
+            <span>Instant Demo Patient Login</span>
+          </button>
+
+          <button
+            onClick={handleQuickDemoDoctor}
+            disabled={loading}
+            type="button"
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              padding: '0.65rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(13, 148, 136, 0.15)',
+              border: '1px solid rgba(13, 148, 136, 0.4)',
+              color: '#34d399',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Stethoscope size={15} />
+            <span>Instant Demo Clinician Login (Dr. Mitchell)</span>
+          </button>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.75rem',
+          margin: '0.75rem 0 1.25rem 0',
+          color: 'var(--text-dim)',
+          fontSize: '0.75rem'
+        }}>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border-glass)' }}></div>
+          <span>or sign in with credentials</span>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border-glass)' }}></div>
+        </div>
+
+        {error && (
+          <div style={{
+            background: 'rgba(225, 29, 72, 0.15)',
+            border: '1px solid rgba(225, 29, 72, 0.35)',
+            color: '#fda4af',
+            padding: '0.65rem 0.85rem',
+            borderRadius: 'var(--radius-sm)',
+            fontSize: '0.825rem',
+            marginBottom: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem'
+          }}>
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          {isRegister && (
+            <>
+              <div className="form-group">
+                <label className="form-label">Account Role</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => setRole('PATIENT')}
+                    style={{
+                      padding: '0.5rem',
+                      borderRadius: 'var(--radius-sm)',
+                      border: `1.5px solid ${role === 'PATIENT' ? '#0284c7' : 'var(--border-glass)'}`,
+                      background: role === 'PATIENT' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(15, 23, 42, 0.6)',
+                      color: role === 'PATIENT' ? '#38bdf8' : 'var(--text-muted)',
+                      fontWeight: 600,
+                      fontSize: '0.825rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Patient
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole('DOCTOR')}
+                    style={{
+                      padding: '0.5rem',
+                      borderRadius: 'var(--radius-sm)',
+                      border: `1.5px solid ${role === 'DOCTOR' ? '#0d9488' : 'var(--border-glass)'}`,
+                      background: role === 'DOCTOR' ? 'rgba(13, 148, 136, 0.2)' : 'rgba(15, 23, 42, 0.6)',
+                      color: role === 'DOCTOR' ? '#34d399' : 'var(--text-muted)',
+                      fontWeight: 600,
+                      fontSize: '0.825rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Doctor / Clinician
+                  </button>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  className="form-control"
+                  placeholder={role === 'DOCTOR' ? "e.g. Dr. Sarah Mitchell, MD" : "e.g. Alice Johnson"}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+
+              {role === 'DOCTOR' && (
+                <>
+                  <div className="form-group">
+                    <label className="form-label">Medical License Number</label>
+                    <input
+                      type="text"
+                      required
+                      className="form-control"
+                      placeholder="e.g. MD-DERM-2026-991"
+                      value={licenseNumber}
+                      onChange={(e) => setLicenseNumber(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Clinical Specialization</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="e.g. Dermatology & Cutaneous Oncology"
+                      value={specialization}
+                      onChange={(e) => setSpecialization(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Clinic / Hospital Affiliation</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="e.g. Metro Dermatology Center"
+                      value={clinicName}
+                      onChange={(e) => setClinicName(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
+            <input
+              type="email"
+              required
+              className="form-control"
+              placeholder={role === 'DOCTOR' ? "doctor@health.internal" : "patient@health.internal"}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Password</label>
+            <input
+              type="password"
+              required
+              className="form-control"
+              placeholder="Min 8 chars, 1 uppercase, 1 digit"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {isRegister && (
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
+                Requirement: ≥8 characters, uppercase, lowercase, and a number.
+              </span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-primary"
+            style={{ width: '100%', marginTop: '0.75rem', padding: '0.75rem' }}
+          >
+            {loading ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                <span>Authenticating...</span>
+              </>
+            ) : (
+              <span>{isRegister ? 'Create Account & Sign In' : 'Sign In'}</span>
+            )}
+          </button>
+        </form>
+
+        <div style={{ marginTop: '1.25rem', textAlign: 'center', fontSize: '0.825rem', color: 'var(--text-muted)' }}>
+          {isRegister ? (
+            <span>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => setIsRegister(false)}
+                style={{ background: 'transparent', border: 'none', color: '#38bdf8', cursor: 'pointer', fontWeight: 600 }}
+              >
+                Sign In
+              </button>
+            </span>
+          ) : (
+            <span>
+              New to IntelliHealth?{' '}
+              <button
+                type="button"
+                onClick={() => setIsRegister(true)}
+                style={{ background: 'transparent', border: 'none', color: '#38bdf8', cursor: 'pointer', fontWeight: 600 }}
+              >
+                Create Account
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -1,11 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.core.database import Base, engine
+from app.core.database import Base, engine, ensure_schema_compatibility, seed_demo_doctor
 from app.api.v1.api import api_router
 
-# Initialize database tables
+# Import all models so SQLAlchemy registers them before create_all
+import app.models  # noqa: F401
+
+# Initialize database tables, schema compatibility, and demo seed data
 Base.metadata.create_all(bind=engine)
+ensure_schema_compatibility(engine)
+seed_demo_doctor(engine)
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -23,7 +29,7 @@ app = FastAPI(
 # CORS Middleware for modern single-page applications
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.allowed_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
