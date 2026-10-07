@@ -8,7 +8,10 @@
  * In Local Development:
  *   Defaults to empty string ("") so calls use Vite's local dev proxy to http://127.0.0.1:8000
  */
-const rawBase = (import.meta.env?.VITE_API_BASE_URL || '').trim();
+let rawBase = (import.meta.env?.VITE_API_BASE_URL || '').trim();
+if (rawBase && !rawBase.startsWith('http://') && !rawBase.startsWith('https://')) {
+  rawBase = `https://${rawBase}`;
+}
 export const API_BASE_URL = rawBase.replace(/\/+$/, '');
 
 export function apiUrl(path) {
