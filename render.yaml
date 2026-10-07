@@ -59,7 +59,4 @@ services:
         destination: "/index.html"
     envVars:
       - key: VITE_API_BASE_URL
-        fromService:
-          type: web
-          name: ihas-backend
-          property: host
+        value: "https://ihas-backend.onrender.com"
