@@ -267,8 +267,10 @@ class MLService:
                     if exp.get("status") == "ok":
                         gradcam_overlay = exp.get("overlay_base64")
                         explanation_type = exp.get("explanation_type")
-                except Exception:
-                    pass
+                    else:
+                        print(f"[ml_service] explain() status={exp.get('status')} err={exp.get('error_message')}")
+                except Exception as exc:
+                    print(f"[ml_service] explain() exception: {exc}")
 
             return ModelPredictionDetail(
                 predicted_class=code,

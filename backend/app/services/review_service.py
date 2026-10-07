@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 from typing import Optional, List
@@ -96,9 +97,16 @@ def build_assessment_detail(
         img_path = None
         if include_gradcam and assessment.images and len(assessment.images) > 0:
             first_img = assessment.images[0]
-            candidate_path = Path(settings.UPLOAD_DIR) / first_img.image_path
-            if candidate_path.exists():
-                img_path = candidate_path
+            raw_p = Path(first_img.image_path)
+            upload_p = Path(settings.UPLOAD_DIR) / first_img.image_path
+            abs_upload_p = Path(os.path.abspath(settings.UPLOAD_DIR)) / first_img.image_path
+
+            if raw_p.is_file():
+                img_path = raw_p
+            elif upload_p.is_file():
+                img_path = upload_p
+            elif abs_upload_p.is_file():
+                img_path = abs_upload_p
 
         pred_detail = MLService.build_prediction_detail(pred_record=pred_record, image_path=img_path)
         model_version = pred_detail.model_version or model_version
