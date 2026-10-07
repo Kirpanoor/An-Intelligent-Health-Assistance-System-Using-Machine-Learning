@@ -69,7 +69,11 @@ class MLService:
     """
 
     @classmethod
-    def run_inference(cls, image_bytes_or_path: bytes | str | Path) -> Any:
+    def run_inference(
+        cls,
+        image_bytes_or_path: bytes | str | Path,
+        include_gradcam: bool = False
+    ) -> Any:
         """
         Run inference on image bytes or path.
         Returns InferenceResult object with guaranteed schema.
@@ -88,13 +92,16 @@ class MLService:
                     "RESEARCH PROTOTYPE — NOT a medical diagnosis. "
                     "This result must be reviewed by a qualified dermatologist."
                 ),
-                error_message="ML inference module could not be loaded."
+                error_message="ML inference module could not be loaded.",
+                gradcam_overlay=None,
+                explanation_type=None
             )
 
         try:
             return ml_inf.predict(
                 image_bytes_or_path,
-                confidence_threshold=settings.CONFIDENCE_THRESHOLD_UNSURE
+                confidence_threshold=settings.CONFIDENCE_THRESHOLD_UNSURE,
+                include_gradcam=include_gradcam
             )
         except Exception as exc:
             return ml_inf.InferenceResult(
@@ -108,7 +115,9 @@ class MLService:
                     "RESEARCH PROTOTYPE — NOT a medical diagnosis. "
                     "This result must be reviewed by a qualified dermatologist."
                 ),
-                error_message=f"Inference execution failed: {exc}"
+                error_message=f"Inference execution failed: {exc}",
+                gradcam_overlay=None,
+                explanation_type=None
             )
 
     @classmethod
@@ -205,7 +214,8 @@ class MLService:
     def build_prediction_detail(
         cls,
         pred_record: Optional[ModelPrediction],
-        inference_result: Optional[Any] = None
+        inference_result: Optional[Any] = None,
+        image_path: Optional[str | Path] = None,
     ) -> Optional[ModelPredictionDetail]:
         """
         Constructs a structured ModelPredictionDetail schema for API consumers.
@@ -222,6 +232,8 @@ class MLService:
                 model_version=inference_result.model_version,
                 status=inference_result.status,
                 is_uncertain=(inference_result.status != "ok"),
+                gradcam_overlay=getattr(inference_result, "gradcam_overlay", None),
+                explanation_type=getattr(inference_result, "explanation_type", None),
                 disclaimer=inference_result.disclaimer or (
                     "RESEARCH PROTOTYPE — NOT a medical diagnosis. "
                     "This result must be reviewed by a qualified dermatologist."
@@ -245,6 +257,19 @@ class MLService:
             code = None if is_inconclusive else pred_record.predicted_class
             label = None if is_inconclusive else CLASS_LABELS.get(code, code)
 
+            gradcam_overlay = None
+            explanation_type = None
+
+            # On-demand Grad-CAM generation if image_path is provided
+            if image_path and ml_inf is not None:
+                try:
+                    exp = ml_inf.explain(image_path)
+                    if exp.get("status") == "ok":
+                        gradcam_overlay = exp.get("overlay_base64")
+                        explanation_type = exp.get("explanation_type")
+                except Exception:
+                    pass
+
             return ModelPredictionDetail(
                 predicted_class=code,
                 predicted_label=label,
@@ -253,6 +278,8 @@ class MLService:
                 model_version=version_tag,
                 status="inconclusive" if is_inconclusive else "ok",
                 is_uncertain=pred_record.is_uncertain,
+                gradcam_overlay=gradcam_overlay,
+                explanation_type=explanation_type,
                 disclaimer=(
                     "RESEARCH PROTOTYPE — NOT a medical diagnosis. "
                     "This result must be reviewed by a qualified dermatologist."

@@ -1,0 +1,79 @@
+[
+  {
+    "image_id": "PAT_46_881_939.png",
+    "ground_truth": "BCC",
+    "predicted_class": "SCC",
+    "predicted_label": "Squamous Cell Carcinoma pattern",
+    "confidence": 0.7898,
+    "status": "ok",
+    "overlay_file": "gradcam_BCC_PAT_46_881_939.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_380_1540_959.png",
+    "ground_truth": "SCC",
+    "predicted_class": "SCC",
+    "predicted_label": "Squamous Cell Carcinoma pattern",
+    "confidence": 0.6527,
+    "status": "ok",
+    "overlay_file": "gradcam_SCC_PAT_380_1540_959.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_1431_1495_511.png",
+    "ground_truth": "ACK",
+    "predicted_class": "ACK",
+    "predicted_label": "Actinic Keratosis pattern",
+    "confidence": 0.8789,
+    "status": "ok",
+    "overlay_file": "gradcam_ACK_PAT_1431_1495_511.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_1582_2574_34.png",
+    "ground_truth": "SEK",
+    "predicted_class": "SEK",
+    "predicted_label": "Seborrheic Keratosis pattern",
+    "confidence": 0.9819,
+    "status": "ok",
+    "overlay_file": "gradcam_SEK_PAT_1582_2574_34.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_495_941_26.png",
+    "ground_truth": "MEL",
+    "predicted_class": "MEL",
+    "predicted_label": "Melanoma pattern",
+    "confidence": 0.981,
+    "status": "ok",
+    "overlay_file": "gradcam_MEL_PAT_495_941_26.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_1516_1765_530.png",
+    "ground_truth": "NEV",
+    "predicted_class": "NEV",
+    "predicted_label": "Nevus pattern",
+    "confidence": 0.9875,
+    "status": "ok",
+    "overlay_file": "gradcam_NEV_PAT_1516_1765_530.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  },
+  {
+    "image_id": "PAT_645_4043_374.png",
+    "ground_truth": "ACK",
+    "predicted_class": null,
+    "predicted_label": "Inconclusive",
+    "confidence": 0.5744,
+    "status": "inconclusive",
+    "overlay_file": "gradcam_ACK_PAT_645_4043_374.jpg",
+    "explanation_type": "Grad-CAM model attention visualization",
+    "target_layer": "MobileNetV3-Small features[12]"
+  }
+]

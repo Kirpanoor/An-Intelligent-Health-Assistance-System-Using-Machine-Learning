@@ -661,6 +661,94 @@ export default function DoctorReviewDetailModal({
                       </div>
                     </div>
                   )}
+
+                  {/* AI Attention Visualization (Grad-CAM) */}
+                  {aiScreening?.gradcam_overlay && (
+                    <div style={{
+                      marginTop: '1rem',
+                      padding: '1rem',
+                      background: 'rgba(11, 15, 25, 0.7)',
+                      border: '1px solid rgba(56, 189, 248, 0.25)',
+                      borderRadius: 'var(--radius-sm)'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.75rem' }}>
+                        <Layers size={16} color="#38bdf8" />
+                        <h5 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#f0f9ff', margin: 0 }}>
+                          AI Attention Visualization
+                        </h5>
+                      </div>
+
+                      <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                        gap: '1rem',
+                        alignItems: 'start'
+                      }}>
+                        {images.length > 0 && (
+                          <div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginBottom: '0.35rem', fontWeight: 600 }}>
+                              Original Skin Lesion Image
+                            </div>
+                            <SecureDoctorAssessmentImage
+                              assessmentId={detail.assessment_id}
+                              imageId={images[0].id}
+                              authToken={authToken}
+                              index={0}
+                              imgMeta={images[0]}
+                            />
+                          </div>
+                        )}
+
+                        <div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginBottom: '0.35rem', fontWeight: 600 }}>
+                            Grad-CAM Attention Overlay
+                          </div>
+                          <div style={{
+                            borderRadius: 'var(--radius-sm)',
+                            overflow: 'hidden',
+                            background: '#0b0f19',
+                            border: '1px solid var(--border-glass)',
+                            padding: '0.65rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.5rem'
+                          }}>
+                            <div style={{
+                              height: '180px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              background: '#020617',
+                              borderRadius: '4px',
+                              overflow: 'hidden'
+                            }}>
+                              <img
+                                src={aiScreening.gradcam_overlay}
+                                alt="Grad-CAM Attention Heatmap"
+                                style={{ maxHeight: '180px', width: '100%', objectFit: 'contain' }}
+                              />
+                            </div>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                              Target Layer: <code style={{ color: '#38bdf8' }}>MobileNetV3-Small features[12]</code>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{
+                        marginTop: '0.75rem',
+                        padding: '0.5rem 0.75rem',
+                        background: 'rgba(56, 189, 248, 0.06)',
+                        borderLeft: '3px solid #38bdf8',
+                        borderRadius: '2px',
+                        fontSize: '0.72rem',
+                        color: '#94a3b8',
+                        lineHeight: 1.4
+                      }}>
+                        <strong>Disclaimer:</strong> Visualization indicates image regions that contributed to the model prediction. It is not a diagnostic explanation.
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div style={{

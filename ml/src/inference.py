@@ -87,6 +87,8 @@ class InferenceResult:
     model_version:       str
     disclaimer:          str
     error_message:       Optional[str] = None
+    gradcam_overlay:     Optional[str] = None
+    explanation_type:    Optional[str] = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -198,14 +200,14 @@ def _reload_model() -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 # Preprocessing (mirrors val transform from dataset.py without albumentations dep)
 # ──────────────────────────────────────────────────────────────────────────────
-def _preprocess(image_source: str | Path | bytes) -> torch.Tensor:
+def _preprocess(image_source: str | Path | bytes | "Image.Image") -> torch.Tensor:
     """
     Loads and preprocesses an image for inference.
     Mirrors the deterministic val/test transform from dataset.py:
       SmallestMaxSize(246) -> CenterCrop(224) -> Normalize(ImageNet stats)
 
     Args:
-        image_source: File path or raw JPEG/PNG bytes
+        image_source: File path, raw JPEG/PNG bytes, or PIL Image
 
     Returns:
         (1, 3, 224, 224) float32 tensor
@@ -219,12 +221,14 @@ def _preprocess(image_source: str | Path | bytes) -> torch.Tensor:
     MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
     STD  = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 
-    if isinstance(image_source, (str, Path)):
+    if isinstance(image_source, Image.Image):
+        img = image_source.convert("RGB")
+    elif isinstance(image_source, (str, Path)):
         img = Image.open(image_source).convert("RGB")
     elif isinstance(image_source, bytes):
         img = Image.open(io.BytesIO(image_source)).convert("RGB")
     else:
-        raise TypeError(f"image_source must be path or bytes, got {type(image_source)}")
+        raise TypeError(f"image_source must be path, bytes, or PIL Image, got {type(image_source)}")
 
     # SmallestMaxSize: scale so shortest edge = SCALE_SIZE
     w, h = img.size
@@ -252,6 +256,7 @@ def _preprocess(image_source: str | Path | bytes) -> torch.Tensor:
 def predict(
     image_source: str | Path | bytes,
     confidence_threshold: float = CONFIDENCE_MIN,
+    include_gradcam: bool = False,
 ) -> InferenceResult:
     """
     Run skin lesion classification on a single image.
@@ -261,6 +266,7 @@ def predict(
         confidence_threshold: Minimum softmax confidence to return a prediction;
                               below this, status="inconclusive" is returned.
                               Default: 0.60 (matches backend CONFIDENCE_THRESHOLD_UNSURE).
+        include_gradcam:      If True, generates Grad-CAM model attention overlay.
 
     Returns:
         InferenceResult — always returned, never raises.
@@ -319,6 +325,23 @@ def predict(
     top_class      = CLASS_NAMES[top_idx]
     top_confidence = float(probs_np[top_idx])
 
+    # ── Optional Grad-CAM overlay ─────────────────────────────────────────────
+    gradcam_overlay = None
+    explanation_type = None
+    if include_gradcam:
+        try:
+            try:
+                from ml.src.gradcam import generate_gradcam_explanation
+            except (ImportError, ModuleNotFoundError):
+                from gradcam import generate_gradcam_explanation
+
+            cam_res = generate_gradcam_explanation(image_source, target_class_idx=top_idx)
+            if cam_res.get("status") == "ok":
+                gradcam_overlay = cam_res.get("overlay_base64")
+                explanation_type = cam_res.get("explanation_type")
+        except Exception:
+            pass
+
     # ── Confidence gate ───────────────────────────────────────────────────────
     if top_confidence < confidence_threshold:
         return InferenceResult(
@@ -329,6 +352,8 @@ def predict(
             class_probabilities=class_probabilities,
             model_version=model_version,
             disclaimer=_DISCLAIMER,
+            gradcam_overlay=gradcam_overlay,
+            explanation_type=explanation_type,
         )
 
     return InferenceResult(
@@ -339,7 +364,33 @@ def predict(
         class_probabilities=class_probabilities,
         model_version=model_version,
         disclaimer=_DISCLAIMER,
+        gradcam_overlay=gradcam_overlay,
+        explanation_type=explanation_type,
     )
+
+
+def explain(
+    image_source: str | Path | bytes,
+    target_class_idx: Optional[int] = None,
+    alpha: float = 0.45,
+) -> dict:
+    """
+    Generate Grad-CAM model attention visualization for a skin photo.
+
+    Args:
+        image_source:     Path, raw bytes, or PIL Image.
+        target_class_idx: Optional class index to explain (defaults to predicted top class).
+        alpha:            Heatmap overlay blending weight.
+
+    Returns:
+        Dict with status, predicted class/label, confidence, overlay_base64 data URI, and disclaimers.
+    """
+    try:
+        from ml.src.gradcam import generate_gradcam_explanation
+    except (ImportError, ModuleNotFoundError):
+        from gradcam import generate_gradcam_explanation
+
+    return generate_gradcam_explanation(image_source, target_class_idx=target_class_idx, alpha=alpha)
 
 
 # ──────────────────────────────────────────────────────────────────────────────

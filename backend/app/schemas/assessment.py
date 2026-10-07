@@ -64,6 +64,8 @@ class ModelPredictionDetail(BaseModel):
     model_version: Optional[str] = None
     status: str = "ok"
     is_uncertain: bool = False
+    gradcam_overlay: Optional[str] = None
+    explanation_type: Optional[str] = None
     disclaimer: str = (
         "RESEARCH PROTOTYPE — NOT a medical diagnosis. "
         "This result must be reviewed by a qualified dermatologist."

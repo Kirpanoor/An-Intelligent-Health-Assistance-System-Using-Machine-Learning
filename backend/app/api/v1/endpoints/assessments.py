@@ -227,7 +227,7 @@ async def create_assessment(
 
     # 4. Run real ML inference on primary validated image
     primary_image_bytes = validated_image_data[0]["bytes"]
-    inf_result = MLService.run_inference(primary_image_bytes)
+    inf_result = MLService.run_inference(primary_image_bytes, include_gradcam=True)
 
     # 5. Construct and evaluate symptoms with deterministic safety engine
     symptoms_input = SymptomQuestionnaireInput(

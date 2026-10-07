@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
@@ -86,7 +87,15 @@ def build_assessment_detail(assessment: SkinAssessment, db: Session) -> SkinAsse
     pred_detail: Optional[ModelPredictionDetail] = None
     model_version = settings.ML_MODEL_VERSION
     if pred_record:
-        pred_detail = MLService.build_prediction_detail(pred_record=pred_record)
+        # Check if primary image exists on disk to provide explainability for doctor review
+        img_path = None
+        if assessment.images and len(assessment.images) > 0:
+            first_img = assessment.images[0]
+            candidate_path = Path(settings.UPLOAD_DIR) / first_img.image_path
+            if candidate_path.exists():
+                img_path = candidate_path
+
+        pred_detail = MLService.build_prediction_detail(pred_record=pred_record, image_path=img_path)
         model_version = pred_detail.model_version or model_version
         if pred_detail.status == "ok":
             model_status = "AI-assisted screening completed"
