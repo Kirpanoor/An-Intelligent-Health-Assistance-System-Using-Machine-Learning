@@ -106,7 +106,7 @@ If you prefer to configure each service manually in the Render UI:
 
 - [x] `.gitignore` tracks `ml/models/saved/best_model.pt` and saved model metadata.
 - [x] `.gitignore` keeps `.env`, `health_system.db`, and raw datasets `ml/data/raw/*` uncommitted.
-- [x] PostgreSQL driver `psycopg2-binary` is declared in `backend/requirements.txt`.
+- [x] PostgreSQL driver `psycopg[binary]` is declared in `backend/requirements.txt`.
 - [x] Backend database normalization handles `postgres://` and `postgresql://` URIs seamlessly.
 - [x] All SQLAlchemy models and database queries use PostgreSQL-compatible types.
 - [x] Backend CORS origin is configurable via `FRONTEND_ORIGIN` and `CORS_ORIGINS`.
