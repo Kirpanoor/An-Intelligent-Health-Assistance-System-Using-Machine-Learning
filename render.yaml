@@ -51,8 +51,6 @@ services:
   - type: web
     name: ihas-frontend
     env: static
-    region: oregon
-    plan: free
     buildCommand: "cd frontend && npm install && npm run build"
     staticPublishPath: "frontend/dist"
     routes:
