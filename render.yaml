@@ -46,6 +46,8 @@ services:
         value: "0.60"
       - key: CONFIDENCE_THRESHOLD_HIGH
         value: "0.85"
+      - key: LAPLACIAN_BLUR_THRESHOLD
+        value: "35.0"
 
   # ── 2. Frontend Static Site (React + Vite SPA) ──
   - type: web

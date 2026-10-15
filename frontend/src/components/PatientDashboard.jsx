@@ -88,8 +88,8 @@ export default function PatientDashboard({
       {/* 1. Welcome & Patient Profile Banner */}
       <div className="glass-panel" style={{
         padding: '2rem',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(2, 132, 199, 0.15) 100%)',
-        border: '1px solid rgba(2, 132, 199, 0.3)',
+        background: 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)',
+        border: '1px solid #bae6fd',
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -104,7 +104,7 @@ export default function PatientDashboard({
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
+              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.25)'
             }}>
               <User size={32} />
             </div>
@@ -116,7 +116,7 @@ export default function PatientDashboard({
                 <span className="badge badge-emerald">Active Patient</span>
               </div>
               <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                {currentUser?.email || 'patient@health.internal'} • Secure Patient Portal
+                {currentUser?.email ? `${currentUser.email} • ` : ''}Secure Patient Portal
               </p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function PatientDashboard({
             style={{ padding: '0.85rem 1.5rem', fontSize: '1rem' }}
             type="button"
           >
-            <Plus size={18} /> Start New Assessment
+            <Plus size={18} /> Start New Skin Check
           </button>
         </div>
       </div>
@@ -136,63 +136,62 @@ export default function PatientDashboard({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Assessments</span>
-            <FileCheck size={18} color="#38bdf8" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Skin Checks</span>
+            <FileCheck size={18} color="#0284c7" />
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>{recentAssessments.length}</div>
-          <span style={{ fontSize: '0.75rem', color: '#34d399' }}>Logged in Patient Profile</span>
+          <span style={{ fontSize: '0.75rem', color: '#059669' }}>Logged in Patient Profile</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Safety Engine Status</span>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Safety Checks</span>
             <ShieldCheck size={18} color="#10b981" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#34d399' }}>Active</div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Deterministic Red-Flag Gate</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669' }}>Active</div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Protective safety checks enabled</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Red Flags Noted</span>
-            <ShieldAlert size={18} color="#f43f5e" />
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Warning Signs Noted</span>
+            <ShieldAlert size={18} color="#e11d48" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: redFlagsCount > 0 ? '#fb7185' : 'var(--text-main)' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: redFlagsCount > 0 ? '#e11d48' : 'var(--text-main)' }}>
             {redFlagsCount}
           </div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Urgent or Emergency Indicators</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Urgent signs needing attention</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Doctor Referrals</span>
-            <HeartPulse size={18} color="#a855f7" />
+            <HeartPulse size={18} color="#7c3aed" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#c084fc' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#7c3aed' }}>
             {referrals.length}
           </div>
-          <span style={{ fontSize: '0.75rem', color: reviewedCount > 0 ? '#34d399' : 'var(--text-dim)' }}>
+          <span style={{ fontSize: '0.75rem', color: reviewedCount > 0 ? '#059669' : 'var(--text-dim)' }}>
             {reviewedCount > 0 ? `${reviewedCount} Reviewed` : pendingRefCount > 0 ? `${pendingRefCount} In Review` : 'Verified Doctors Ready'}
           </span>
         </div>
       </div>
 
-      {/* 3. Skin Health Assessment Entry Point Card */}
+      {/* 3. Skin Health Check Entry Point Card */}
       <div className="glass-panel" style={{
         padding: '2rem',
-        border: '1.5px solid rgba(2, 132, 199, 0.4)',
-        background: 'rgba(15, 23, 42, 0.8)'
+        border: '1.5px solid #bae6fd',
+        background: '#ffffff'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
           <div>
-            <span className="badge badge-blue" style={{ marginBottom: '0.4rem' }}>Phase 3 Active Feature</span>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Skin Health Assessment Workflow</h2>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Start a Skin Check</h2>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '640px' }}>
-              Capture clinical smartphone photos and report structured symptoms. Our Deterministic Safety Engine screens for red flags and provides cautious clinical triage.
+              Take or upload photos of your skin concern and answer a few quick questions. We'll check for important warning signs and provide clear next-step guidance.
             </p>
           </div>
           <button onClick={onStartNewAssessment} className="btn btn-primary" type="button">
-            <Camera size={18} /> Launch Assessment Workflow
+            <Camera size={18} /> Start Skin Check
           </button>
         </div>
 
@@ -200,7 +199,7 @@ export default function PatientDashboard({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
           <div style={{
             padding: '1.25rem',
-            background: 'rgba(11, 15, 25, 0.6)',
+            background: '#f8fafc',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-glass)'
           }}>
@@ -209,37 +208,37 @@ export default function PatientDashboard({
               <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Upload 1–3 Skin Photos</h4>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Optical pre-validation ensures adequate lighting and sharp focus before clinical triage.
+              Quality checks help make sure photos are clear and well lit before review.
             </p>
           </div>
 
           <div style={{
             padding: '1.25rem',
-            background: 'rgba(11, 15, 25, 0.6)',
+            background: '#f8fafc',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-glass)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
               <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'var(--primary-600)', color: '#fff', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>2</span>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Adaptive Symptoms</h4>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Tell Us About Your Skin Concern</h4>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Answer structured questions on pain, bleeding, growth, and itching with explicit uncertainty handling.
+              Answer a few straightforward questions about any pain, changes, or itching.
             </p>
           </div>
 
           <div style={{
             padding: '1.25rem',
-            background: 'rgba(11, 15, 25, 0.6)',
+            background: '#f8fafc',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-glass)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
               <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'var(--primary-600)', color: '#fff', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>3</span>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Safety Triage & Next Steps</h4>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Safety Guidance & Next Steps</h4>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Receive deterministic safety guidance, urgency level, and optional referral sharing with a clinician.
+              Receive immediate safety guidance, urgency level, and optional review by a doctor.
             </p>
           </div>
         </div>
@@ -249,8 +248,8 @@ export default function PatientDashboard({
       <div className="glass-panel" style={{ padding: '1.75rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <div>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Recent Assessments</h3>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Your latest submitted assessments</p>
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Recent Skin Checks</h3>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Your latest submitted skin checks</p>
           </div>
           <button
             onClick={onViewAllHistory}
@@ -264,7 +263,7 @@ export default function PatientDashboard({
 
         {recentAssessments.length === 0 ? (
           <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-            No skin assessments recorded yet. Click "Start New Assessment" above to record your first session.
+            No skin checks recorded yet. Click "Start New Skin Check" above to begin.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -277,7 +276,7 @@ export default function PatientDashboard({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '0.9rem 1.1rem',
-                  background: 'rgba(11, 15, 25, 0.7)',
+                  background: '#f8fafc',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--border-glass)',
                   cursor: 'pointer',
@@ -291,7 +290,7 @@ export default function PatientDashboard({
                     </span>
                     {a.model_prediction && (
                       <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
-                        AI: {a.model_prediction}
+                        Pattern: {a.model_prediction}
                       </span>
                     )}
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -299,7 +298,7 @@ export default function PatientDashboard({
                     </span>
                   </div>
                   <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>
-                    {a.summary || 'Clinical skin assessment'}
+                    {a.summary || 'Routine skin check'}
                   </div>
                   <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
                     {new Date(a.created_at).toLocaleString()}
@@ -315,14 +314,14 @@ export default function PatientDashboard({
         )}
       </div>
 
-      {/* 5. Clear Healthcare & Research Disclaimer Banner */}
+      {/* 5. Clear Healthcare Notice Banner */}
       <div style={{
-        background: 'rgba(245, 158, 11, 0.08)',
-        border: '1px solid rgba(245, 158, 11, 0.25)',
+        background: '#fffbeb',
+        border: '1px solid #fde68a',
         borderRadius: 'var(--radius-md)',
         padding: '1.25rem',
         fontSize: '0.825rem',
-        color: '#fbbf24',
+        color: '#92400e',
         display: 'flex',
         alignItems: 'flex-start',
         gap: '0.85rem'
@@ -330,9 +329,9 @@ export default function PatientDashboard({
         <Info size={22} style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
           <strong style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.9rem' }}>
-            Academic Research Prototype Healthcare Disclaimer
+            Important Healthcare Notice
           </strong>
-          This platform is an educational and research prototype. It does NOT provide definitive medical diagnoses, prescriptions, or autonomous emergency dispatch. Always seek direct clinical evaluation from a certified doctor or dermatologist. In case of acute or severe symptoms, call local emergency medical services immediately.
+          This tool provides support and guidance only. It does not provide medical diagnoses or replace an evaluation by a qualified doctor or healthcare professional. Always consult a doctor or dermatologist for medical advice. In an emergency, call 911 or your local emergency services immediately.
         </div>
       </div>
 

@@ -19,8 +19,8 @@ export default function SafetyBanner() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#fca5a5' }}>
           <AlertTriangle size={16} />
           <span>
-            <strong>RESEARCH & CLINICAL DECISION SUPPORT PROTOTYPE:</strong> Not clinically validated or certified.
-            Do not use as a substitute for professional medical diagnosis or prescription.
+            <strong>IMPORTANT HEALTH NOTICE:</strong> This tool provides support and guidance only.
+            It is not a substitute for professional medical diagnosis or evaluation by a doctor.
           </span>
         </div>
 

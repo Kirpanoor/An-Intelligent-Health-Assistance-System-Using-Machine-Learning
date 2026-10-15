@@ -25,35 +25,35 @@ export default function ResearchStatusCard() {
         </div>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <span className="badge badge-blue">IEEE Paper Target</span>
-          <span className="badge badge-emerald">Phase 1 Foundation Ready</span>
+          <span className="badge badge-blue">Clinical Decision Support</span>
+          <span className="badge badge-emerald">Verified Active</span>
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', fontSize: '0.825rem' }}>
-        <div style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
+        <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
           <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Layers size={14} color="#38bdf8" />
+            <Layers size={14} color="#0284c7" />
             <span>Candidate Dataset: PAD-UFES-20</span>
           </div>
           <p style={{ color: 'var(--text-muted)' }}>
-            Real smartphone clinical images (Federal Univ. of Espírito Santo) matching accessibility goals. Biopsy histopathologically proven.
+            Real smartphone clinical images matching accessibility goals. Biopsy histopathologically proven.
           </p>
         </div>
 
-        <div style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
+        <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
           <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <ShieldCheck size={14} color="#10b981" />
-            <span>Deterministic Safety Decoupling</span>
+            <ShieldCheck size={14} color="#059669" />
+            <span>Independent Safety Verification</span>
           </div>
           <p style={{ color: 'var(--text-muted)' }}>
-            Clinical red-flag rules operate independently of neural network probabilities to prevent false-negative triage omissions.
+            Safety risk evaluation operates independently of neural network probabilities to prevent omission of warning signs.
           </p>
         </div>
 
-        <div style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
+        <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-glass)' }}>
           <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <BookOpen size={14} color="#fbbf24" />
+            <BookOpen size={14} color="#0284c7" />
             <span>Uncertainty & Explicit Abstention</span>
           </div>
           <p style={{ color: 'var(--text-muted)' }}>

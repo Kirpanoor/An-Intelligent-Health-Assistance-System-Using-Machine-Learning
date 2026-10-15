@@ -61,10 +61,91 @@ class SafetyEngine:
         return has_red_flags, red_flags, triage
 
     @staticmethod
-    def check_image_quality(image_bytes: bytes) -> Tuple[bool, str, float]:
+    def _calculate_sharpness_metrics(arr: np.ndarray) -> Tuple[float, float, float]:
+        """
+        Calculates robust, multi-region sharpness metrics for clinical dermatological photography.
+
+        Clinical skin photos typically feature a focal lesion surrounded by 60-85% smooth skin.
+        A naive whole-frame Laplacian variance averages across the flat skin, yielding lower
+        scores (20-50) even on sharply focused lesions.
+
+        This metric computes:
+        1. Global Laplacian variance (sigma^2_global).
+        2. Central ROI Laplacian variance (central 60% of frame where lesion is focused).
+        3. Central 5 tile variances (3x3 grid cross: center and 4 cardinal neighbors), taking
+           the mean of the top 2 central tiles to capture localized lesion focus.
+
+        Anti-Bypass Guard:
+        If the central lesion region is blurry (< 15.0), peripheral artifacts (e.g. sharp ruler,
+        table edge, or corner text) are strictly forbidden from bypassing the blur check.
+        """
+        if arr.shape[0] < 3 or arr.shape[1] < 3:
+            return 0.0, 0.0, 0.0
+
+        laplacian = (
+            arr[:-2, 1:-1] +
+            arr[2:, 1:-1] +
+            arr[1:-1, :-2] +
+            arr[1:-1, 2:] -
+            4 * arr[1:-1, 1:-1]
+        )
+        global_var = float(np.var(laplacian))
+
+        h, w = arr.shape
+        # Central ROI: central 60% of the image (y: 20%-80%, x: 20%-80%)
+        cy1, cy2 = int(h * 0.20), int(h * 0.80)
+        cx1, cx2 = int(w * 0.20), int(w * 0.80)
+        center_roi = arr[cy1:cy2, cx1:cx2]
+
+        if center_roi.shape[0] >= 3 and center_roi.shape[1] >= 3:
+            center_lap = (
+                center_roi[:-2, 1:-1] +
+                center_roi[2:, 1:-1] +
+                center_roi[1:-1, :-2] +
+                center_roi[1:-1, 2:] -
+                4 * center_roi[1:-1, 1:-1]
+            )
+            center_var = float(np.var(center_lap))
+        else:
+            center_var = global_var
+
+        # Central 5 tiles in a 3x3 grid
+        th, tw = h // 3, w // 3
+        central_coords = [(0, 1), (1, 0), (1, 1), (1, 2), (2, 1)]
+        c_tiles = []
+        for r, c in central_coords:
+            tile = arr[r * th:(r + 1) * th, c * tw:(c + 1) * tw]
+            if tile.shape[0] >= 3 and tile.shape[1] >= 3:
+                t_lap = (
+                    tile[:-2, 1:-1] +
+                    tile[2:, 1:-1] +
+                    tile[1:-1, :-2] +
+                    tile[1:-1, 2:] -
+                    4 * tile[1:-1, 1:-1]
+                )
+                c_tiles.append(float(np.var(t_lap)))
+
+        if c_tiles:
+            c_tiles.sort(reverse=True)
+            top2_c_var = float(np.mean(c_tiles[:2]))
+        else:
+            top2_c_var = center_var
+
+        lesion_sharpness = max(center_var, top2_c_var)
+
+        # Anti-bypass guard: if lesion region is blurry (< 15.0), peripheral noise cannot bypass
+        if lesion_sharpness < 15.0:
+            effective_sharpness = lesion_sharpness
+        else:
+            effective_sharpness = max(global_var, lesion_sharpness)
+
+        return effective_sharpness, lesion_sharpness, global_var
+
+    @classmethod
+    def check_image_quality(cls, image_bytes: bytes) -> Tuple[bool, str, float]:
         """
         Physical domain image quality and relevance pre-check.
-        Computes luminance and edge variance (blur detection) via Pillow and NumPy.
+        Computes luminance and multi-region edge variance (blur detection) via Pillow and NumPy.
         """
         try:
             with Image.open(io.BytesIO(image_bytes)) as img:
@@ -88,26 +169,18 @@ class SafetyEngine:
                 if mean_brightness > 235.0:
                     return False, "Image is severely overexposed/washed out. Avoid direct flash glare.", 0.0
 
-                # 2. Focus / Blur Detection (Variance of 2D Laplacian approximation)
-                # Kernel: [[0, 1, 0], [1, -4, 1], [0, 1, 0]]
-                laplacian = (
-                    arr[:-2, 1:-1] +
-                    arr[2:, 1:-1] +
-                    arr[1:-1, :-2] +
-                    arr[1:-1, 2:] -
-                    4 * arr[1:-1, 1:-1]
-                )
-                variance = float(np.var(laplacian))
+                # 2. Focus / Blur Detection (Multi-region Laplacian variance with anti-bypass guard)
+                effective_sharpness, lesion_sharpness, global_var = cls._calculate_sharpness_metrics(arr)
 
-                if variance < settings.LAPLACIAN_BLUR_THRESHOLD:
+                if effective_sharpness < settings.LAPLACIAN_BLUR_THRESHOLD:
                     return (
                         False, 
-                        f"Image appears blurry or out-of-focus (sharpness score: {variance:.1f}). "
-                        f"Please stabilize the camera and retake a sharp photo.", 
-                        variance
+                        f"Photo appears blurry or out of focus (sharpness score: {effective_sharpness:.1f}, minimum: {settings.LAPLACIAN_BLUR_THRESHOLD:.1f}). "
+                        f"Please hold the camera steady, ensure good lighting directly on the skin lesion, and tap to focus before retaking.", 
+                        round(effective_sharpness, 2)
                     )
 
-                return True, "Image passed focus and illumination quality gates.", variance
+                return True, "Image passed focus and illumination quality gates.", round(effective_sharpness, 2)
 
         except Exception as e:
             return False, f"Image processing error: {str(e)}", 0.0
@@ -170,20 +243,16 @@ class SafetyEngine:
                         "format": fmt
                     }
 
-                laplacian = (
-                    arr[:-2, 1:-1] +
-                    arr[2:, 1:-1] +
-                    arr[1:-1, :-2] +
-                    arr[1:-1, 2:] -
-                    4 * arr[1:-1, 1:-1]
-                )
-                variance = float(np.var(laplacian))
+                effective_sharpness, lesion_sharpness, global_var = cls._calculate_sharpness_metrics(arr)
 
-                if variance < settings.LAPLACIAN_BLUR_THRESHOLD:
+                if effective_sharpness < settings.LAPLACIAN_BLUR_THRESHOLD:
                     return {
                         "quality_passed": False,
-                        "quality_notes": f"Image appears blurry or out-of-focus (sharpness score: {variance:.1f}). Please stabilize the camera and retake a sharp photo.",
-                        "blur_score": round(variance, 2),
+                        "quality_notes": (
+                            f"Photo appears blurry or out of focus (sharpness score: {effective_sharpness:.1f}, minimum: {settings.LAPLACIAN_BLUR_THRESHOLD:.1f}). "
+                            f"Please hold the camera steady, ensure good lighting directly on the skin lesion, and tap to focus before retaking."
+                        ),
+                        "blur_score": round(effective_sharpness, 2),
                         "illumination_mean": round(mean_brightness, 2),
                         "width": width,
                         "height": height,
@@ -192,8 +261,8 @@ class SafetyEngine:
 
                 return {
                     "quality_passed": True,
-                    "quality_notes": f"Image passed focus and illumination quality gates (sharpness: {variance:.1f}, brightness: {mean_brightness:.1f}).",
-                    "blur_score": round(variance, 2),
+                    "quality_notes": f"Image passed focus and illumination quality gates (sharpness: {effective_sharpness:.1f}, brightness: {mean_brightness:.1f}).",
+                    "blur_score": round(effective_sharpness, 2),
                     "illumination_mean": round(mean_brightness, 2),
                     "width": width,
                     "height": height,

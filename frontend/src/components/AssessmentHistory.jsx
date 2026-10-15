@@ -114,11 +114,11 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <History size={22} color="#38bdf8" />
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Patient Assessment History</h2>
+            <History size={22} color="#0284c7" />
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Your Skin Check History</h2>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Chronological records of all submitted skin assessments, triage recommendations, and clinician reviews
+            View past skin checks, results, and doctor feedback
           </p>
         </div>
 
@@ -137,23 +137,23 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
             style={{ fontSize: '0.85rem' }}
             type="button"
           >
-            <Plus size={16} /> New Skin Assessment
+            <Plus size={16} /> New Skin Check
           </button>
         </div>
       </div>
 
       {loading ? (
         <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-          <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#38bdf8' }} />
-          <div>Loading your private assessment records...</div>
+          <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#0284c7' }} />
+          <div>Loading your skin check history...</div>
         </div>
       ) : error ? (
         <div style={{
           padding: '1.5rem',
-          background: 'rgba(225, 29, 72, 0.1)',
-          border: '1px solid rgba(225, 29, 72, 0.3)',
+          background: '#fff1f2',
+          border: '1px solid #fecdd3',
           borderRadius: 'var(--radius-md)',
-          color: '#fda4af'
+          color: '#9f1239'
         }}>
           {error}
         </div>
@@ -161,17 +161,17 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
         <div style={{
           padding: '3rem 1.5rem',
           textAlign: 'center',
-          background: 'rgba(15, 23, 42, 0.4)',
+          background: '#f8fafc',
           borderRadius: 'var(--radius-md)',
-          border: '1px dashed var(--border-glass)'
+          border: '1px dashed #cbd5e1'
         }}>
           <History size={40} color="#64748b" style={{ margin: '0 auto 1rem auto' }} />
-          <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.4rem' }}>No Assessment Records Yet</h4>
+          <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.4rem' }}>No Skin Checks Yet</h4>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '440px', margin: '0 auto 1.5rem auto' }}>
-            You have not submitted any skin health assessments. Start your first assessment to record clinical photos and symptoms.
+            You haven't completed any skin checks yet. Start a new skin check to add photos and answer a few questions.
           </p>
           <button onClick={onStartNewAssessment} className="btn btn-primary" type="button">
-            Start First Skin Assessment
+            Start Your First Skin Check
           </button>
         </div>
       ) : (
@@ -186,8 +186,9 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '1.1rem 1.25rem',
-                  background: 'rgba(15, 23, 42, 0.7)',
-                  border: '1px solid var(--border-glass)',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                   borderRadius: 'var(--radius-md)',
                   transition: 'all 0.2s ease',
                   flexWrap: 'wrap',
@@ -203,11 +204,11 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
                     width: '44px',
                     height: '44px',
                     borderRadius: 'var(--radius-sm)',
-                    background: 'rgba(2, 132, 199, 0.12)',
+                    background: '#e0f2fe',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#38bdf8'
+                    color: '#0284c7'
                   }}>
                     <ImageIcon size={20} />
                   </div>
@@ -216,7 +217,7 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
                       {getTriageBadge(item.triage_status)}
                       {item.model_prediction && (
                         <span className="badge badge-blue" style={{ fontSize: '0.7rem' }}>
-                          AI: {item.model_prediction} {item.calibrated_confidence ? `(${(item.calibrated_confidence * 100).toFixed(0)}%)` : ''}
+                          AI Pattern: {item.model_prediction}
                         </span>
                       )}
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -255,13 +256,13 @@ export default function AssessmentHistory({ authToken, onStartNewAssessment, onS
                         setShareTargetAssessment(item);
                       }}
                       className="btn btn-secondary"
-                      style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', color: '#38bdf8' }}
+                      style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', color: '#0284c7' }}
                       title="Share assessment with verified doctor"
                     >
                       <Share2 size={13} /> Share with Doctor
                     </button>
                   ) : (
-                    <span style={{ fontSize: '0.725rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <span style={{ fontSize: '0.725rem', color: '#059669', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                       <CheckCircle2 size={13} /> Shared
                     </span>
                   )}

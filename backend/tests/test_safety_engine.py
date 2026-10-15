@@ -1,3 +1,5 @@
+import io
+from PIL import Image, ImageDraw, ImageFilter
 from app.schemas.assessment import (
     SymptomQuestionnaireInput,
     TriStateAnswer,
@@ -65,7 +67,102 @@ def test_image_quality_check_sharp(sharp_image_bytes):
     """
     passed, note, variance = SafetyEngine.check_image_quality(sharp_image_bytes)
     assert passed is True
-    assert variance >= 80.0
+    assert variance >= 35.0
+
+
+def test_image_quality_check_moderate_focus_passes():
+    """
+    Regression test for the issue where images with ~42.33 sharpness failed.
+    A focused skin spot with smooth skin surrounding it must pass the calibrated 35.0 threshold.
+    """
+    # Create smooth skin background with focused central spot
+    img = Image.new("RGB", (300, 300), color=(235, 195, 175))
+    draw = ImageDraw.Draw(img)
+    # Draw a focused, structured lesion in the central region
+    for r in range(40, 10, -5):
+        draw.ellipse(
+            [150 - r, 150 - r, 150 + r, 150 + r],
+            fill=(120 + r * 2, 60 + r, 40),
+            outline=(80, 35, 20),
+            width=2
+        )
+    # Add texture/detail inside lesion
+    for i in range(130, 170, 4):
+        draw.line([(i, 135), (i, 165)], fill=(60, 25, 15), width=1)
+        draw.line([(135, i), (165, i)], fill=(70, 30, 20), width=1)
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90)
+    bytes_data = buf.getvalue()
+
+    passed, note, score = SafetyEngine.check_image_quality(bytes_data)
+    assert passed is True
+    assert score >= 35.0
+    assert "passed" in note.lower()
+
+
+def test_image_quality_check_defocused_rejected():
+    """
+    Genuinely blurred images must be strictly rejected with clear retake advice.
+    """
+    # Create an image and apply significant blur
+    img = Image.new("RGB", (300, 300), color=(235, 195, 175))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([110, 110, 190, 190], fill=(110, 50, 30), outline=(90, 40, 20), width=2)
+    blurred = img.filter(ImageFilter.GaussianBlur(radius=3.0))
+
+    buf = io.BytesIO()
+    blurred.save(buf, format="JPEG", quality=85)
+    bytes_data = buf.getvalue()
+
+    passed, note, score = SafetyEngine.check_image_quality(bytes_data)
+    assert passed is False
+    assert score < 35.0
+    assert "blurry" in note.lower() or "focus" in note.lower()
+    assert "retaking" in note.lower() or "retake" in note.lower()
+
+
+def test_image_quality_check_corner_artifact_anti_bypass():
+    """
+    SECURITY / INTEGRITY TEST:
+    A blurred lesion image with sharp peripheral/corner artifacts (e.g. high-contrast
+    ruler or table edge in the extreme corner) must NOT bypass the quality gate.
+    The lesion region is out of focus (< 15.0), so corner artifacts must be ignored.
+    """
+    img = Image.new("RGB", (300, 300), color=(235, 195, 175))
+    draw = ImageDraw.Draw(img)
+    # Lesion in center
+    draw.ellipse([120, 120, 180, 180], fill=(120, 60, 40))
+    # Blur the entire clinical subject
+    blurred = img.filter(ImageFilter.GaussianBlur(radius=2.5))
+
+    # Add sharp, high-contrast corner markings in the outer 0..25px corner
+    corner_draw = ImageDraw.Draw(blurred)
+    for i in range(0, 25, 2):
+        corner_draw.line([(i, 0), (i, 25)], fill=(0, 0, 0), width=2)
+        corner_draw.line([(0, i), (25, i)], fill=(255, 255, 255), width=2)
+
+    buf = io.BytesIO()
+    blurred.save(buf, format="JPEG", quality=90)
+    bytes_data = buf.getvalue()
+
+    passed, note, score = SafetyEngine.check_image_quality(bytes_data)
+    assert passed is False
+    assert score < 35.0
+
+
+def test_detailed_image_check_returns_guidance():
+    """
+    detailed_image_check must return structured optical metrics and informative user guidance.
+    """
+    # Blurry image
+    img = Image.new("RGB", (200, 200), color=(200, 180, 160))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    res = SafetyEngine.detailed_image_check(buf.getvalue())
+    assert res["quality_passed"] is False
+    assert res["blur_score"] < 35.0
+    assert "sharpness score" in res["quality_notes"].lower()
 
 
 def test_evaluate_safety_endpoint_with_image(client, sharp_image_bytes):

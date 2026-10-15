@@ -16,8 +16,8 @@ export default function DoctorPortalPreview() {
       date: '2026-09-29 09:30 UTC',
       triageLevel: 'URGENT_REFERRAL',
       redFlags: ['Spontaneous bleeding reported', 'Lesion doubled in size over 3 weeks'],
-      qualityStatus: 'Passed (Laplacian: 142.6)',
-      preliminaryClass: 'Pending Phase 4 ML Model',
+      qualityStatus: 'Passed (Focus Quality: 142.6)',
+      preliminaryClass: 'Visual screening pending',
       symptoms: {
         itching: 'YES',
         pain: '6 / 10',
@@ -33,7 +33,7 @@ export default function DoctorPortalPreview() {
       date: '2026-09-29 11:15 UTC',
       triageLevel: 'INCONCLUSIVE_REVIEW',
       redFlags: ['Patient unsure of bleeding/growth rates'],
-      qualityStatus: 'Passed (Laplacian: 94.2)',
+      qualityStatus: 'Passed (Focus Quality: 94.2)',
       preliminaryClass: 'Uncertain Boundary',
       symptoms: {
         itching: 'NOT SURE',
@@ -53,15 +53,15 @@ export default function DoctorPortalPreview() {
           <div style={{
             padding: '0.65rem',
             borderRadius: 'var(--radius-md)',
-            background: 'rgba(2, 132, 199, 0.15)',
-            border: '1px solid rgba(2, 132, 199, 0.3)'
+            background: 'rgba(2, 132, 199, 0.1)',
+            border: '1px solid rgba(2, 132, 199, 0.25)'
           }}>
-            <Stethoscope size={24} color="#38bdf8" />
+            <Stethoscope size={24} color="#0284c7" />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Doctor Clinical Review Portal</h2>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)' }}>Doctor Clinical Review Portal</h2>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Patient-Consented Triage Inspection, Explainability & Clinical Annotation
+              Patient-Consented Triage Inspection, Visual Highlights & Clinical Review
             </p>
           </div>
         </div>
@@ -85,14 +85,15 @@ export default function DoctorPortalPreview() {
                 style={{
                   padding: '1rem',
                   borderRadius: 'var(--radius-md)',
-                  background: selectedReferral === idx ? 'rgba(2, 132, 199, 0.15)' : 'rgba(15, 23, 42, 0.5)',
-                  border: `1px solid ${selectedReferral === idx ? 'rgba(2, 132, 199, 0.5)' : 'var(--border-glass)'}`,
+                  background: selectedReferral === idx ? '#f0f9ff' : '#ffffff',
+                  border: `1.5px solid ${selectedReferral === idx ? '#0284c7' : 'var(--border-glass)'}`,
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease'
+                  transition: 'all 0.2s ease',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                  <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{ref.patientName}</span>
+                  <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>{ref.patientName}</span>
                   <span className={`badge ${ref.triageLevel === 'URGENT_REFERRAL' ? 'badge-rose' : 'badge-amber'}`} style={{ fontSize: '0.65rem' }}>
                     {ref.triageLevel}
                   </span>
@@ -104,18 +105,18 @@ export default function DoctorPortalPreview() {
             ))}
           </div>
 
-          <div style={{ marginTop: '1rem', padding: '0.75rem', borderRadius: 'var(--radius-sm)', background: 'rgba(255, 255, 255, 0.03)', fontSize: '0.75rem', color: 'var(--text-dim)' }}>
+          <div style={{ marginTop: '1rem', padding: '0.75rem', borderRadius: 'var(--radius-sm)', background: '#f8fafc', border: '1px solid var(--border-glass)', fontSize: '0.75rem', color: 'var(--text-dim)' }}>
             *Note: Only patients with explicit active data-sharing consent appear in this doctor queue.
           </div>
         </div>
 
         {/* Detailed Inspection Column */}
-        <div style={{ background: 'rgba(15, 23, 42, 0.4)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-glass)', padding: '1.25rem' }}>
+        <div style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-glass)', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid var(--border-glass)', paddingBottom: '0.75rem' }}>
             <div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>{current.patientName}</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>{current.patientName}</h3>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Age: {current.age} • Consent Verified: <strong style={{ color: '#34d399' }}>Active</strong>
+                Age: {current.age} • Consent Verified: <strong style={{ color: '#059669' }}>Active</strong>
               </p>
             </div>
             <span className="badge badge-rose">{current.triageLevel}</span>
@@ -123,41 +124,41 @@ export default function DoctorPortalPreview() {
 
           {/* Clinical Findings Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem', marginBottom: '1.25rem' }}>
-            <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ background: '#f8fafc', border: '1px solid var(--border-glass)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>BLEEDING</div>
-              <div style={{ fontWeight: 700, color: current.symptoms.bleeding === 'YES' ? '#f43f5e' : '#34d399', fontSize: '0.9rem' }}>
+              <div style={{ fontWeight: 700, color: current.symptoms.bleeding === 'YES' ? '#e11d48' : '#059669', fontSize: '0.9rem' }}>
                 {current.symptoms.bleeding}
               </div>
             </div>
-            <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ background: '#f8fafc', border: '1px solid var(--border-glass)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>PAIN SCORE</div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{current.symptoms.pain}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>{current.symptoms.pain}</div>
             </div>
-            <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
+            <div style={{ background: '#f8fafc', border: '1px solid var(--border-glass)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>DURATION</div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{current.symptoms.duration}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>{current.symptoms.duration}</div>
             </div>
-            <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>QUALITY GATE</div>
-              <div style={{ fontWeight: 700, fontSize: '0.75rem', color: '#38bdf8' }}>{current.qualityStatus}</div>
+            <div style={{ background: '#f8fafc', border: '1px solid var(--border-glass)', padding: '0.6rem', borderRadius: 'var(--radius-sm)' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>QUALITY CHECK</div>
+              <div style={{ fontWeight: 700, fontSize: '0.75rem', color: '#0284c7' }}>{current.qualityStatus}</div>
             </div>
           </div>
 
           {/* AI Assistance for Doctor (Summary with human-in-the-loop requirement) */}
           <div style={{
-            background: 'rgba(2, 132, 199, 0.08)',
-            border: '1px solid rgba(2, 132, 199, 0.25)',
+            background: '#f0f9ff',
+            border: '1px solid #bae6fd',
             borderRadius: 'var(--radius-md)',
             padding: '0.9rem',
             marginBottom: '1.25rem'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0284c7', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
               <Sparkles size={16} />
               <span>AI Clinical Assistant Summary (For Doctor Review Only)</span>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-main)', lineHeight: 1.5 }}>
-              Patient reports acute progression over 3 weeks accompanied by bleeding. Image quality metrics verify sharp focus without saturation.
-              Deterministic safety engine has elevated this to <strong>Priority Urgent Referral</strong> based on reported spontaneous bleeding.
+              Patient reports progression over 3 weeks accompanied by bleeding. Image quality metrics verify sharp focus without blur.
+              Safety risk evaluation has recommended a <strong>Priority Urgent Referral</strong> based on reported spontaneous bleeding.
             </p>
           </div>
 
@@ -168,12 +169,12 @@ export default function DoctorPortalPreview() {
               <span>Clinical Evaluation & Recommendation Notes:</span>
             </label>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-              Professional review and recommendations are recorded separately from the original AI prediction and safety-engine result.
+              Professional review and recommendations are recorded separately from the AI visual check and safety guidance.
             </p>
             <textarea
               className="form-control"
               rows={3}
-              placeholder="Enter official physician review notes, recommendations, or biopsy scheduling..."
+              placeholder="Enter physician review notes, recommendations, or biopsy scheduling..."
               value={doctorNotes}
               onChange={(e) => setDoctorNotes(e.target.value)}
               style={{ width: '100%', marginBottom: '0.75rem' }}
@@ -181,7 +182,7 @@ export default function DoctorPortalPreview() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Doctor Independent Assessment:</span>
+                <span style={{ color: 'var(--text-muted)' }}>Doctor Assessment:</span>
                 <select
                   value={overrideTriage}
                   onChange={(e) => setOverrideTriage(e.target.value)}
@@ -197,7 +198,7 @@ export default function DoctorPortalPreview() {
               <button
                 className="btn btn-primary"
                 type="button"
-                onClick={() => alert(`Review saved for ${current.patientName}. Professional review and recommendations are recorded separately from the original AI prediction and safety-engine result.`)}
+                onClick={() => alert(`Review saved for ${current.patientName}. Professional review and recommendations are recorded separately from the AI prediction and safety check result.`)}
               >
                 Sign & Save Clinical Review
               </button>

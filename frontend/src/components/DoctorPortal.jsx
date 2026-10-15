@@ -199,13 +199,13 @@ export default function DoctorPortal({
           width: '72px',
           height: '72px',
           borderRadius: 'var(--radius-lg)',
-          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(13, 148, 136, 0.2) 100%)',
-          border: '1px solid rgba(2, 132, 199, 0.4)',
+          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(13, 148, 136, 0.12) 100%)',
+          border: '1px solid rgba(2, 132, 199, 0.3)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           margin: '0 auto 1.25rem auto',
-          color: '#38bdf8'
+          color: '#0284c7'
         }}>
           <Stethoscope size={36} />
         </div>
@@ -213,7 +213,7 @@ export default function DoctorPortal({
         <span className="badge badge-blue" style={{ marginBottom: '0.5rem' }}>
           Role-Based Clinical Access Control
         </span>
-        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-main)' }}>
           Doctor & Clinician Portal
         </h2>
         <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', maxWidth: '540px', margin: '0 auto 1.75rem auto', lineHeight: 1.6 }}>
@@ -224,11 +224,11 @@ export default function DoctorPortal({
 
         {error && (
           <div style={{
-            background: 'rgba(225, 29, 72, 0.12)',
-            border: '1px solid rgba(225, 29, 72, 0.35)',
+            background: '#fff1f2',
+            border: '1px solid #fecdd3',
             borderRadius: 'var(--radius-md)',
             padding: '0.75rem 1rem',
-            color: '#fda4af',
+            color: '#be123c',
             fontSize: '0.85rem',
             maxWidth: '500px',
             margin: '0 auto 1.5rem auto'
@@ -271,7 +271,7 @@ export default function DoctorPortal({
         <div style={{
           marginTop: '2rem',
           padding: '1rem',
-          background: 'rgba(15, 23, 42, 0.5)',
+          background: '#f8fafc',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-glass)',
           maxWidth: '560px',
@@ -280,7 +280,7 @@ export default function DoctorPortal({
           color: 'var(--text-dim)',
           textAlign: 'left'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8', fontWeight: 600, marginBottom: '0.3rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0284c7', fontWeight: 600, marginBottom: '0.3rem' }}>
             <Lock size={14} />
             <span>Clinical Data Privacy & Isolation Policy</span>
           </div>
@@ -295,8 +295,8 @@ export default function DoctorPortal({
       {/* 1. Doctor Profile & Identity Banner */}
       <div className="glass-panel" style={{
         padding: '2rem',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(2, 132, 199, 0.18) 100%)',
-        border: '1px solid rgba(2, 132, 199, 0.35)',
+        background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+        border: '1px solid #bae6fd',
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -311,13 +311,13 @@ export default function DoctorPortal({
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
+              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.25)'
             }}>
               <Stethoscope size={32} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
-                <h1 style={{ fontSize: '1.55rem', fontWeight: 800 }}>
+                <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: '#0f172a' }}>
                   {currentUser.full_name || 'Dr. Clinician'}
                 </h1>
                 <span className="badge badge-emerald">
@@ -348,18 +348,18 @@ export default function DoctorPortal({
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Assigned Referrals</span>
-            <FileCheck size={18} color="#38bdf8" />
+            <FileCheck size={18} color="#0284c7" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>{totalReviews}</div>
-          <span style={{ fontSize: '0.75rem', color: '#38bdf8' }}>Consented by Patient</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)' }}>{totalReviews}</div>
+          <span style={{ fontSize: '0.75rem', color: '#0284c7' }}>Consented by Patient</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Pending Action</span>
-            <Clock size={18} color="#f59e0b" />
+            <Clock size={18} color="#d97706" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: pendingCount > 0 ? '#fbbf24' : 'var(--text-main)' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: pendingCount > 0 ? '#d97706' : 'var(--text-main)' }}>
             {pendingCount}
           </div>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Awaiting Physician Notes</span>
@@ -368,42 +368,42 @@ export default function DoctorPortal({
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Priority Urgent</span>
-            <ShieldAlert size={18} color="#f43f5e" />
+            <ShieldAlert size={18} color="#e11d48" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: urgentCount > 0 ? '#fb7185' : 'var(--text-main)' }}>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: urgentCount > 0 ? '#e11d48' : 'var(--text-main)' }}>
             {urgentCount}
           </div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Red Flag Triggered</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Warning Sign Triggered</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Completed Reviews</span>
-            <CheckCircle2 size={18} color="#10b981" />
+            <CheckCircle2 size={18} color="#059669" />
           </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#34d399' }}>{completedCount}</div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Notes Transferred to Patient</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669' }}>{completedCount}</div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Notes Sent to Patient</span>
         </div>
       </div>
 
       {/* 3. Clinical Decision Support Notice */}
       <div style={{
-        background: 'rgba(2, 132, 199, 0.08)',
-        border: '1px solid rgba(2, 132, 199, 0.3)',
+        background: '#f0f9ff',
+        border: '1px solid #bae6fd',
         borderRadius: 'var(--radius-md)',
         padding: '1.1rem 1.25rem',
         fontSize: '0.825rem',
-        color: '#e0f2fe',
+        color: '#0f172a',
         display: 'flex',
         alignItems: 'flex-start',
         gap: '0.85rem'
       }}>
-        <Info size={20} color="#38bdf8" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <Info size={20} color="#0284c7" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
-          <strong style={{ color: '#38bdf8', display: 'block', marginBottom: '0.2rem', fontSize: '0.875rem' }}>
-            Clinical Decision Support & Research Advisory Notice
+          <strong style={{ color: '#0369a1', display: 'block', marginBottom: '0.2rem', fontSize: '0.875rem' }}>
+            Clinical Decision Support Advisory
           </strong>
-          The AI-assisted image screening (MobileNetV3-Small) and deterministic red-flag safety engine outputs are advisory clinical-decision-support aids. They do NOT replace your comprehensive independent clinical evaluation, dermoscopy, or biopsy recommendations.
+          The AI-assisted visual analysis and safety check outputs are advisory clinical-decision-support aids. They do not replace your comprehensive independent clinical evaluation, dermoscopy, or biopsy recommendations.
         </div>
       </div>
 
@@ -430,7 +430,7 @@ export default function DoctorPortal({
             <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-dim)' }} />
             <input
               type="text"
-              placeholder="Search patient, ID, or AI class..."
+              placeholder="Search patient, ID, or visual feature..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="form-control"
@@ -453,12 +453,12 @@ export default function DoctorPortal({
             style={{
               padding: '0.4rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              border: 'none',
+              border: activeFilter === 'ALL' ? '1px solid var(--primary-600)' : '1px solid var(--border-glass)',
               cursor: 'pointer',
               fontSize: '0.8rem',
               fontWeight: 600,
-              background: activeFilter === 'ALL' ? 'var(--primary-600)' : 'rgba(255, 255, 255, 0.05)',
-              color: activeFilter === 'ALL' ? '#fff' : 'var(--text-muted)'
+              background: activeFilter === 'ALL' ? 'var(--primary-600)' : '#f8fafc',
+              color: activeFilter === 'ALL' ? '#fff' : '#475569'
             }}
           >
             All Referrals ({totalReviews})
@@ -469,12 +469,12 @@ export default function DoctorPortal({
             style={{
               padding: '0.4rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              border: 'none',
+              border: activeFilter === 'PENDING' ? '1px solid var(--primary-600)' : '1px solid var(--border-glass)',
               cursor: 'pointer',
               fontSize: '0.8rem',
               fontWeight: 600,
-              background: activeFilter === 'PENDING' ? 'var(--primary-600)' : 'rgba(255, 255, 255, 0.05)',
-              color: activeFilter === 'PENDING' ? '#fff' : 'var(--text-muted)'
+              background: activeFilter === 'PENDING' ? 'var(--primary-600)' : '#f8fafc',
+              color: activeFilter === 'PENDING' ? '#fff' : '#475569'
             }}
           >
             Pending Action ({pendingCount})
@@ -485,12 +485,12 @@ export default function DoctorPortal({
             style={{
               padding: '0.4rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              border: 'none',
+              border: activeFilter === 'URGENT' ? '1px solid #e11d48' : '1px solid var(--border-glass)',
               cursor: 'pointer',
               fontSize: '0.8rem',
               fontWeight: 600,
-              background: activeFilter === 'URGENT' ? '#e11d48' : 'rgba(255, 255, 255, 0.05)',
-              color: activeFilter === 'URGENT' ? '#fff' : 'var(--text-muted)'
+              background: activeFilter === 'URGENT' ? '#e11d48' : '#f8fafc',
+              color: activeFilter === 'URGENT' ? '#fff' : '#475569'
             }}
           >
             Priority Urgent ({urgentCount})
@@ -501,12 +501,12 @@ export default function DoctorPortal({
             style={{
               padding: '0.4rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              border: 'none',
+              border: activeFilter === 'COMPLETED' ? '1px solid #0d9488' : '1px solid var(--border-glass)',
               cursor: 'pointer',
               fontSize: '0.8rem',
               fontWeight: 600,
-              background: activeFilter === 'COMPLETED' ? '#0d9488' : 'rgba(255, 255, 255, 0.05)',
-              color: activeFilter === 'COMPLETED' ? '#fff' : 'var(--text-muted)'
+              background: activeFilter === 'COMPLETED' ? '#0d9488' : '#f8fafc',
+              color: activeFilter === 'COMPLETED' ? '#fff' : '#475569'
             }}
           >
             Reviewed & Completed ({completedCount})
@@ -516,16 +516,16 @@ export default function DoctorPortal({
         {/* Queue Items List */}
         {loading ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#38bdf8' }} />
+            <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#0284c7' }} />
             <div>Loading clinician review queue...</div>
           </div>
         ) : error ? (
           <div style={{
             padding: '1.5rem',
-            background: 'rgba(225, 29, 72, 0.1)',
-            border: '1px solid rgba(225, 29, 72, 0.3)',
+            background: '#fff1f2',
+            border: '1px solid #fecdd3',
             borderRadius: 'var(--radius-md)',
-            color: '#fda4af'
+            color: '#be123c'
           }}>
             {error}
           </div>
@@ -533,12 +533,12 @@ export default function DoctorPortal({
           <div style={{
             padding: '3rem 1.5rem',
             textAlign: 'center',
-            background: 'rgba(15, 23, 42, 0.4)',
+            background: '#f8fafc',
             borderRadius: 'var(--radius-md)',
             border: '1px dashed var(--border-glass)'
           }}>
-            <FileCheck size={40} color="#64748b" style={{ margin: '0 auto 1rem auto' }} />
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+            <FileCheck size={40} color="#94a3b8" style={{ margin: '0 auto 1rem auto' }} />
+            <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-main)' }}>
               {activeFilter === 'ALL' ? 'No Referrals in Queue' : `No ${activeFilter.toLowerCase()} referrals match your filter`}
             </h4>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '440px', margin: '0 auto' }}>
@@ -558,21 +558,22 @@ export default function DoctorPortal({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '1.1rem 1.25rem',
-                  background: 'rgba(15, 23, 42, 0.7)',
-                  border: `1.5px solid ${item.is_urgent ? 'rgba(225, 29, 72, 0.35)' : 'var(--border-glass)'}`,
+                  background: '#ffffff',
+                  border: `1.5px solid ${item.is_urgent ? '#fecdd3' : 'var(--border-glass)'}`,
                   borderRadius: 'var(--radius-md)',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
                   flexWrap: 'wrap',
-                  gap: '1rem'
+                  gap: '1rem',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = item.is_urgent ? '#e11d48' : 'rgba(2, 132, 199, 0.45)';
-                  e.currentTarget.style.background = 'rgba(15, 23, 42, 0.9)';
+                  e.currentTarget.style.borderColor = item.is_urgent ? '#e11d48' : '#0284c7';
+                  e.currentTarget.style.background = '#f8fafc';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = item.is_urgent ? 'rgba(225, 29, 72, 0.35)' : 'var(--border-glass)';
-                  e.currentTarget.style.background = 'rgba(15, 23, 42, 0.7)';
+                  e.currentTarget.style.borderColor = item.is_urgent ? '#fecdd3' : 'var(--border-glass)';
+                  e.currentTarget.style.background = '#ffffff';
                 }}
               >
                 {/* Left Patient & Assessment Details */}
@@ -581,11 +582,11 @@ export default function DoctorPortal({
                     width: '46px',
                     height: '46px',
                     borderRadius: 'var(--radius-sm)',
-                    background: item.is_urgent ? 'rgba(225, 29, 72, 0.15)' : 'rgba(2, 132, 199, 0.12)',
+                    background: item.is_urgent ? '#fff1f2' : '#f0f9ff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: item.is_urgent ? '#fb7185' : '#38bdf8'
+                    color: item.is_urgent ? '#e11d48' : '#0284c7'
                   }}>
                     <Stethoscope size={22} />
                   </div>
@@ -599,13 +600,13 @@ export default function DoctorPortal({
                       {getTriageBadge(item.triage_status)}
                       {item.red_flag_triggered && (
                         <span className="badge badge-rose" style={{ fontSize: '0.65rem' }}>
-                          Red Flag
+                          Warning Sign
                         </span>
                       )}
                     </div>
 
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                      <span>Ref ID: <code style={{ color: '#38bdf8' }}>{item.id.slice(0, 8)}...</code></span>
+                      <span>Ref ID: <code style={{ color: '#0284c7' }}>{item.id.slice(0, 8)}...</code></span>
                       <span>•</span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                         <Calendar size={12} /> {new Date(item.created_at).toLocaleString()}
@@ -614,11 +615,11 @@ export default function DoctorPortal({
 
                     {/* AI Preview */}
                     {item.ai_prediction && (
-                      <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                        <Sparkles size={13} color="#38bdf8" />
-                        <span>AI Visual Feature Match: <strong style={{ color: '#38bdf8' }}>{item.ai_prediction}</strong></span>
+                      <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <Sparkles size={13} color="#0284c7" />
+                        <span>AI Visual Feature Match: <strong style={{ color: '#0284c7' }}>{item.ai_prediction}</strong></span>
                         {item.ai_confidence && (
-                          <span style={{ color: '#34d399' }}>({(item.ai_confidence * 100).toFixed(0)}% conf)</span>
+                          <span style={{ color: '#059669', fontWeight: 600 }}>({(item.ai_confidence * 100).toFixed(0)}% match)</span>
                         )}
                       </div>
                     )}

@@ -140,7 +140,7 @@ export default function ShareAssessmentModal({
     <div style={{
       position: 'fixed',
       top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.85)',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
       backdropFilter: 'blur(8px)',
       display: 'flex',
       alignItems: 'center',
@@ -153,10 +153,11 @@ export default function ShareAssessmentModal({
         width: '100%',
         maxHeight: '90vh',
         overflowY: 'auto',
-        background: '#0f172a',
-        border: '1.5px solid rgba(2, 132, 199, 0.4)',
+        background: '#ffffff',
+        border: '1.5px solid #bae6fd',
         padding: '2rem',
-        borderRadius: 'var(--radius-xl)'
+        borderRadius: 'var(--radius-xl)',
+        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)'
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
@@ -170,7 +171,7 @@ export default function ShareAssessmentModal({
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)'
+              boxShadow: '0 4px 14px rgba(2, 132, 199, 0.25)'
             }}>
               <Share2 size={22} />
             </div>
@@ -178,7 +179,7 @@ export default function ShareAssessmentModal({
               <span className="badge badge-blue" style={{ fontSize: '0.65rem', marginBottom: '0.2rem' }}>
                 Secure Clinical Referral
               </span>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Share Record with Doctor</h3>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)' }}>Share Record with Doctor</h3>
             </div>
           </div>
           <button
@@ -193,14 +194,14 @@ export default function ShareAssessmentModal({
         {shareSuccessData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div style={{
-              background: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.35)',
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
               borderRadius: 'var(--radius-md)',
               padding: '1.25rem',
               textAlign: 'center'
             }}>
-              <CheckCircle2 size={40} color="#34d399" style={{ margin: '0 auto 0.75rem auto' }} />
-              <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#34d399', marginBottom: '0.4rem' }}>
+              <CheckCircle2 size={40} color="#059669" style={{ margin: '0 auto 0.75rem auto' }} />
+              <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#059669', marginBottom: '0.4rem' }}>
                 Assessment Shared Successfully
               </h4>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.5 }}>
@@ -210,7 +211,7 @@ export default function ShareAssessmentModal({
             </div>
 
             <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
+              background: '#f8fafc',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '1rem',
@@ -218,7 +219,7 @@ export default function ShareAssessmentModal({
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Referral Reference ID:</span>
-                <code style={{ color: '#38bdf8' }}>{shareSuccessData.id.slice(0, 12)}...</code>
+                <code style={{ color: '#0284c7' }}>{shareSuccessData.id.slice(0, 12)}...</code>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Initial Status:</span>
@@ -252,7 +253,7 @@ export default function ShareAssessmentModal({
           <form onSubmit={handleShareSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             {/* Assessment Summary Pill */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.7)',
+              background: '#f8fafc',
               border: '1px solid var(--border-glass)',
               borderRadius: 'var(--radius-md)',
               padding: '0.85rem 1rem',
@@ -274,11 +275,11 @@ export default function ShareAssessmentModal({
 
             {submitError && (
               <div style={{
-                background: 'rgba(225, 29, 72, 0.12)',
-                border: '1px solid rgba(225, 29, 72, 0.35)',
+                background: '#fff1f2',
+                border: '1px solid #fecdd3',
                 borderRadius: 'var(--radius-md)',
                 padding: '0.75rem 1rem',
-                color: '#fda4af',
+                color: '#be123c',
                 fontSize: '0.825rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -292,27 +293,27 @@ export default function ShareAssessmentModal({
             {/* Doctor Selection */}
             <div>
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
-                <Stethoscope size={15} color="#38bdf8" />
+                <Stethoscope size={15} color="#0284c7" />
                 <span>Select Verified Clinician / Dermatologist:</span>
               </label>
 
               {loadingDoctors ? (
                 <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                  <Loader2 size={20} className="animate-spin" style={{ margin: '0 auto 0.5rem auto', color: '#38bdf8' }} />
+                  <Loader2 size={20} className="animate-spin" style={{ margin: '0 auto 0.5rem auto', color: '#0284c7' }} />
                   <span>Loading registered clinicians...</span>
                 </div>
               ) : doctorError ? (
-                <div style={{ color: '#fda4af', fontSize: '0.825rem', padding: '0.5rem' }}>
+                <div style={{ color: '#be123c', fontSize: '0.825rem', padding: '0.5rem' }}>
                   {doctorError}
                 </div>
               ) : doctors.length === 0 ? (
                 <div style={{
                   padding: '1rem',
-                  background: 'rgba(245, 158, 11, 0.1)',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
+                  background: '#fffbeb',
+                  border: '1px solid #fde68a',
                   borderRadius: 'var(--radius-md)',
                   fontSize: '0.825rem',
-                  color: '#fbbf24'
+                  color: '#b45309'
                 }}>
                   No active verified clinicians available in directory at this time.
                 </div>
@@ -327,18 +328,19 @@ export default function ShareAssessmentModal({
                         style={{
                           padding: '0.85rem 1rem',
                           borderRadius: 'var(--radius-md)',
-                          background: isSelected ? 'rgba(2, 132, 199, 0.15)' : 'rgba(15, 23, 42, 0.6)',
+                          background: isSelected ? '#f0f9ff' : '#ffffff',
                           border: `1.5px solid ${isSelected ? '#0284c7' : 'var(--border-glass)'}`,
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',
                           display: 'flex',
                           justifyContent: 'space-between',
-                          alignItems: 'center'
+                          alignItems: 'center',
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                         }}
                       >
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <strong style={{ fontSize: '0.95rem', color: isSelected ? '#38bdf8' : 'var(--text-main)' }}>
+                            <strong style={{ fontSize: '0.95rem', color: isSelected ? '#0284c7' : 'var(--text-main)' }}>
                               {doc.full_name}
                             </strong>
                             <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>
@@ -372,7 +374,7 @@ export default function ShareAssessmentModal({
             {/* Optional Patient Notes */}
             <div>
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
-                <FileText size={15} color="#38bdf8" />
+                <FileText size={15} color="#0284c7" />
                 <span>Message or Context for the Doctor (Optional):</span>
               </label>
               <textarea
@@ -391,8 +393,8 @@ export default function ShareAssessmentModal({
 
             {/* MANDATORY EXPLICIT CONSENT GATEWAY */}
             <div style={{
-              background: patientConsent ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
-              border: `1.5px solid ${patientConsent ? 'rgba(16, 185, 129, 0.4)' : 'rgba(245, 158, 11, 0.35)'}`,
+              background: patientConsent ? '#ecfdf5' : '#fffbeb',
+              border: `1.5px solid ${patientConsent ? '#a7f3d0' : '#fde68a'}`,
               borderRadius: 'var(--radius-md)',
               padding: '1rem',
               display: 'flex',
@@ -410,14 +412,14 @@ export default function ShareAssessmentModal({
                   width: '18px',
                   height: '18px',
                   cursor: 'pointer',
-                  accentColor: '#10b981'
+                  accentColor: '#059669'
                 }}
               />
               <label
                 htmlFor="patientExplicitConsentCheck"
                 style={{ fontSize: '0.825rem', color: 'var(--text-main)', cursor: 'pointer', lineHeight: 1.5 }}
               >
-                <strong style={{ color: patientConsent ? '#34d399' : '#fbbf24', display: 'block', marginBottom: '0.2rem' }}>
+                <strong style={{ color: patientConsent ? '#059669' : '#b45309', display: 'block', marginBottom: '0.2rem' }}>
                   * Explicit Patient Data Sharing Consent (Mandatory)
                 </strong>
                 I explicitly grant permission to share this skin assessment record, attached photographs, symptom responses, and safety triage outputs with{' '}

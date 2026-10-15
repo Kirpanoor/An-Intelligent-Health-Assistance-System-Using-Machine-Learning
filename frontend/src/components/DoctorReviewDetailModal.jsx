@@ -78,8 +78,8 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
     <div style={{
       borderRadius: 'var(--radius-sm)',
       overflow: 'hidden',
-      background: '#0b0f19',
-      border: '1px solid var(--border-glass)',
+      background: '#ffffff',
+      border: '1px solid #e2e8f0',
       padding: '0.65rem',
       display: 'flex',
       flexDirection: 'column',
@@ -90,15 +90,15 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#020617',
+        background: '#f1f5f9',
         borderRadius: '4px',
         overflow: 'hidden',
         position: 'relative'
       }}>
         {loading ? (
-          <Loader2 size={24} className="animate-spin" style={{ color: '#38bdf8' }} />
+          <Loader2 size={24} className="animate-spin" style={{ color: '#0284c7' }} />
         ) : error ? (
-          <div style={{ padding: '0.5rem', color: '#fb7185', fontSize: '0.75rem', textAlign: 'center' }}>
+          <div style={{ padding: '0.5rem', color: '#e11d48', fontSize: '0.75rem', textAlign: 'center' }}>
             <AlertTriangle size={18} style={{ margin: '0 auto 0.25rem auto' }} />
             <span>{error}</span>
           </div>
@@ -115,11 +115,11 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
           <strong style={{ color: 'var(--text-main)' }}>Photo #{index + 1}</strong>
           <span className={`badge ${imgMeta?.quality_passed ? 'badge-emerald' : 'badge-amber'}`} style={{ fontSize: '0.625rem' }}>
-            {imgMeta?.quality_passed ? 'Quality Passed' : 'Caution'}
+            {imgMeta?.quality_passed ? 'Quality Good' : 'Caution'}
           </span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-dim)', fontSize: '0.7rem' }}>
-          <span>Laplacian Sharpness:</span>
+          <span>Sharpness:</span>
           <span>{imgMeta?.blur_score !== undefined && imgMeta?.blur_score !== null ? Number(imgMeta.blur_score).toFixed(1) : 'Verified'}</span>
         </div>
       </div>
@@ -257,7 +257,7 @@ export default function DoctorReviewDetailModal({
     <div style={{
       position: 'fixed',
       top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.88)',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
       backdropFilter: 'blur(10px)',
       display: 'flex',
       alignItems: 'center',
@@ -270,8 +270,9 @@ export default function DoctorReviewDetailModal({
         width: '100%',
         maxHeight: '92vh',
         overflowY: 'auto',
-        background: '#0b1120',
-        border: '1.5px solid rgba(2, 132, 199, 0.4)',
+        background: '#ffffff',
+        border: '1.5px solid #0284c7',
+        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)',
         padding: '2rem',
         borderRadius: 'var(--radius-xl)'
       }}>
@@ -281,7 +282,7 @@ export default function DoctorReviewDetailModal({
           justifyContent: 'space-between',
           alignItems: 'flex-start',
           marginBottom: '1.5rem',
-          borderBottom: '1px solid var(--border-glass)',
+          borderBottom: '1px solid #e2e8f0',
           paddingBottom: '1.25rem'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
@@ -294,17 +295,17 @@ export default function DoctorReviewDetailModal({
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.4)'
+              boxShadow: '0 4px 16px rgba(2, 132, 199, 0.25)'
             }}>
               <Stethoscope size={24} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Clinical Referral Assessment Review</h2>
-                <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>Phase 5B Verified</span>
+                <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>Verified Review</span>
               </div>
               <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                Referral ID: <code style={{ color: '#38bdf8' }}>{requestId}</code> • Assessment ID: <code style={{ color: '#94a3b8' }}>{detail?.assessment_id}</code>
+                Referral ID: <code style={{ color: '#0284c7' }}>{requestId}</code> • Assessment ID: <code style={{ color: '#64748b' }}>{detail?.assessment_id}</code>
               </p>
             </div>
           </div>
@@ -319,19 +320,19 @@ export default function DoctorReviewDetailModal({
 
         {loading ? (
           <div style={{ padding: '4rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#38bdf8' }} />
+            <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 1rem auto', color: '#0284c7' }} />
             <div style={{ fontSize: '1rem', fontWeight: 600 }}>Loading authorized clinical records...</div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginTop: '0.35rem' }}>
-              Verifying explicit patient consent & audit logging
+              Verifying explicit patient consent &amp; audit logging
             </p>
           </div>
         ) : fetchError ? (
           <div style={{
-            background: 'rgba(225, 29, 72, 0.15)',
-            border: '1px solid rgba(225, 29, 72, 0.35)',
+            background: '#fff1f2',
+            border: '1px solid #fecdd3',
             borderRadius: 'var(--radius-md)',
             padding: '1.5rem',
-            color: '#fda4af'
+            color: '#9f1239'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 700 }}>
               <AlertOctagon size={20} />
@@ -346,8 +347,8 @@ export default function DoctorReviewDetailModal({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
             {/* 1. Patient Summary & Explicit Consent Confirmation Banner */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(2, 132, 199, 0.12) 100%)',
-              border: '1px solid rgba(2, 132, 199, 0.3)',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: 'var(--radius-md)',
               padding: '1.25rem',
               display: 'flex',
@@ -361,11 +362,11 @@ export default function DoctorReviewDetailModal({
                   width: '44px',
                   height: '44px',
                   borderRadius: '50%',
-                  background: 'rgba(2, 132, 199, 0.2)',
+                  background: '#e0f2fe',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#38bdf8'
+                  color: '#0284c7'
                 }}>
                   <User size={22} />
                 </div>
@@ -400,13 +401,13 @@ export default function DoctorReviewDetailModal({
             {/* Patient Referral Notes (if provided by patient) */}
             {detail.patient_notes && (
               <div style={{
-                background: 'rgba(2, 132, 199, 0.06)',
-                border: '1px solid rgba(2, 132, 199, 0.25)',
+                background: '#f0f9ff',
+                border: '1px solid #bae6fd',
                 borderRadius: 'var(--radius-md)',
                 padding: '1rem',
                 fontSize: '0.85rem'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8', fontWeight: 700, marginBottom: '0.35rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0284c7', fontWeight: 700, marginBottom: '0.35rem' }}>
                   <MessageSquare size={15} />
                   <span>Patient's Referral Note / Primary Concern:</span>
                 </div>
@@ -418,19 +419,19 @@ export default function DoctorReviewDetailModal({
 
             {/* 2. Uploaded Clinical Imagery Section */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid var(--border-glass)',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: 'var(--radius-md)',
               padding: '1.25rem'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <ImageIcon size={18} color="#38bdf8" />
+                  <ImageIcon size={18} color="#0284c7" />
                   <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>
-                    Patient Submitted Clinical Imagery ({images.length} Image{images.length !== 1 ? 's' : ''})
+                    Patient Submitted Photos ({images.length} Image{images.length !== 1 ? 's' : ''})
                   </h4>
                 </div>
-                <span className="badge badge-emerald">Optical Pre-Check Verified</span>
+                <span className="badge badge-emerald">Quality Checked</span>
               </div>
 
               {images.length === 0 ? (
@@ -460,13 +461,13 @@ export default function DoctorReviewDetailModal({
             {/* 3. Symptoms & Clinical History Grid */}
             {symptoms && (
               <div style={{
-                background: 'rgba(15, 23, 42, 0.6)',
-                border: '1px solid var(--border-glass)',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
                 borderRadius: 'var(--radius-md)',
                 padding: '1.25rem'
               }}>
-                <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.85rem', color: '#38bdf8' }}>
-                  Structured Symptom Questionnaire Answers
+                <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.85rem', color: 'var(--text-main)' }}>
+                  Reported Symptoms &amp; History
                 </h4>
 
                 <div style={{
@@ -475,59 +476,59 @@ export default function DoctorReviewDetailModal({
                   gap: '0.75rem',
                   fontSize: '0.825rem'
                 }}>
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Spontaneous Bleeding</div>
                     <div style={{
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: symptoms.spontaneous_bleeding === 'YES' ? '#fb7185' : symptoms.spontaneous_bleeding === 'NO' ? '#34d399' : '#fbbf24'
+                      color: symptoms.spontaneous_bleeding === 'YES' ? '#e11d48' : symptoms.spontaneous_bleeding === 'NO' ? '#16a34a' : '#b45309'
                     }}>
                       {symptoms.spontaneous_bleeding || 'N/A'}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Rapid Growth / Darkening</div>
                     <div style={{
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: symptoms.rapid_growth_or_change === 'YES' ? '#fb7185' : symptoms.rapid_growth_or_change === 'NO' ? '#34d399' : '#fbbf24'
+                      color: symptoms.rapid_growth_or_change === 'YES' ? '#e11d48' : symptoms.rapid_growth_or_change === 'NO' ? '#16a34a' : '#b45309'
                     }}>
                       {symptoms.rapid_growth_or_change || 'N/A'}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Elevation / Thickness Change</div>
                     <div style={{
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: symptoms.elevation_change === 'YES' ? '#fb7185' : symptoms.elevation_change === 'NO' ? '#34d399' : '#fbbf24'
+                      color: symptoms.elevation_change === 'YES' ? '#e11d48' : symptoms.elevation_change === 'NO' ? '#16a34a' : '#b45309'
                     }}>
                       {symptoms.elevation_change || 'N/A'}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Pain Rating (0–10)</div>
                     <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
                       {symptoms.pain_not_sure ? 'Unsure' : `${symptoms.pain_score} / 10`}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Itching / Pruritus</div>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Itching / Irritation</div>
                     <div style={{
                       fontWeight: 700,
                       fontSize: '0.95rem',
-                      color: symptoms.itching === 'YES' ? '#fbbf24' : '#34d399'
+                      color: symptoms.itching === 'YES' ? '#b45309' : '#16a34a'
                     }}>
                       {symptoms.itching || 'N/A'}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(0,0,0,0.25)', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Lesion Duration</div>
+                  <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Spot Duration</div>
                     <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
                       {symptoms.duration_not_sure ? 'Unsure' : `${symptoms.duration_weeks ?? 'N/A'} weeks`}
                     </div>
@@ -538,7 +539,8 @@ export default function DoctorReviewDetailModal({
                   <div style={{
                     marginTop: '0.75rem',
                     padding: '0.65rem 0.85rem',
-                    background: 'rgba(0,0,0,0.2)',
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
                     borderRadius: 'var(--radius-sm)',
                     fontSize: '0.8rem',
                     color: 'var(--text-muted)'
@@ -549,28 +551,25 @@ export default function DoctorReviewDetailModal({
               </div>
             )}
 
-            {/* 4. AI-Assisted Screening (Inference & Softmax Distribution) */}
+            {/* 4. AI-Assisted Screening & Highlights */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(2, 132, 199, 0.15) 100%)',
-              border: '1.5px solid rgba(56, 189, 248, 0.35)',
+              background: '#f0f9ff',
+              border: '1.5px solid #bae6fd',
               borderRadius: 'var(--radius-md)',
               padding: '1.25rem'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Sparkles size={20} color="#38bdf8" />
+                  <Sparkles size={20} color="#0284c7" />
                   <div>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#f0f9ff' }}>
-                      AI-Assisted Screening & Feature Analysis
+                    <h4 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                      AI-Assisted Screening &amp; Image Highlights
                     </h4>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
-                      MobileNetV3-Small Deep Learning Model • Statistical Feature Extraction (Non-Diagnostic)
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      Automated pattern screening (Non-Diagnostic Decision Support)
                     </span>
                   </div>
                 </div>
-                <span className="badge badge-blue" style={{ fontSize: '0.68rem' }}>
-                  {aiScreening?.model_version || assessment?.model_version || 'v1.0.0-mobilenetv3s'}
-                </span>
               </div>
 
               {aiScreening?.status === 'ok' ? (
@@ -582,39 +581,38 @@ export default function DoctorReviewDetailModal({
                     marginBottom: '1rem'
                   }}>
                     <div style={{
-                      background: 'rgba(11, 15, 25, 0.8)',
-                      border: '1px solid var(--border-glass)',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
                       borderRadius: 'var(--radius-sm)',
                       padding: '0.85rem'
                     }}>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
-                        Top Predicted Visual Category
+                        Top Predicted Visual Pattern
                       </div>
-                      <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#38bdf8', marginTop: '0.2rem' }}>
+                      <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0284c7', marginTop: '0.2rem' }}>
                         {aiScreening.predicted_label || aiScreening.predicted_class}
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                        PAD-UFES-20 smartphone dataset trained pattern
+                        Photographic pattern match
                       </div>
                     </div>
 
                     <div style={{
-                      background: 'rgba(11, 15, 25, 0.8)',
-                      border: '1px solid var(--border-glass)',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
                       borderRadius: 'var(--radius-sm)',
                       padding: '0.85rem'
                     }}>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
-                        Algorithmic Confidence (Softmax Probability)
+                        Model Softmax Output Score
                       </div>
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem', marginTop: '0.2rem' }}>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#34d399' }}>
+                        <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#059669' }}>
                           {(aiScreening.confidence * 100).toFixed(1)}%
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>(Softmax probability)</span>
                       </div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                        Unsure Threshold: τ = 0.60
+                        Advisory heuristic score (clinician reference)
                       </div>
                     </div>
                   </div>
@@ -622,14 +620,14 @@ export default function DoctorReviewDetailModal({
                   {/* 6-Class Probability Distribution */}
                   {aiScreening.class_probabilities && (
                     <div style={{
-                      background: 'rgba(11, 15, 25, 0.6)',
-                      border: '1px solid var(--border-glass)',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
                       borderRadius: 'var(--radius-sm)',
                       padding: '0.85rem',
                       marginBottom: '0.75rem'
                     }}>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-                        Full 6-Class Softmax Probability Distribution:
+                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem' }}>
+                        Model Output Distribution (Clinician Reference Only):
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.5rem' }}>
                         {Object.entries(aiScreening.class_probabilities).map(([cls, prob]) => {
@@ -637,21 +635,21 @@ export default function DoctorReviewDetailModal({
                           const pct = (prob * 100).toFixed(1);
                           return (
                             <div key={cls} style={{
-                              background: isTop ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                              border: isTop ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid var(--border-glass)',
+                              background: isTop ? '#f0f9ff' : '#f8fafc',
+                              border: isTop ? '1px solid #bae6fd' : '1px solid #e2e8f0',
                               borderRadius: '4px',
                               padding: '0.4rem 0.5rem',
                               fontSize: '0.72rem'
                             }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
-                                <strong style={{ color: isTop ? '#38bdf8' : 'var(--text-main)' }}>{cls}</strong>
-                                <span style={{ color: isTop ? '#34d399' : 'var(--text-dim)' }}>{pct}%</span>
+                                <strong style={{ color: isTop ? '#0284c7' : 'var(--text-main)' }}>{cls}</strong>
+                                <span style={{ color: isTop ? '#059669' : 'var(--text-dim)' }}>{pct}%</span>
                               </div>
-                              <div style={{ height: '4px', background: 'rgba(255,255,255,0.06)', borderRadius: '2px', overflow: 'hidden' }}>
+                              <div style={{ height: '4px', background: '#e2e8f0', borderRadius: '2px', overflow: 'hidden' }}>
                                 <div style={{
                                   width: `${Math.min(100, Math.max(2, prob * 100))}%`,
                                   height: '100%',
-                                  background: isTop ? '#38bdf8' : '#64748b',
+                                  background: isTop ? '#0284c7' : '#94a3b8',
                                   borderRadius: '2px'
                                 }} />
                               </div>
@@ -662,19 +660,19 @@ export default function DoctorReviewDetailModal({
                     </div>
                   )}
 
-                  {/* AI Attention Visualization (Grad-CAM) */}
+                  {/* AI Attention Visualization (Grad-CAM preserved on-demand) */}
                   {aiScreening?.gradcam_overlay && (
                     <div style={{
                       marginTop: '1rem',
                       padding: '1rem',
-                      background: 'rgba(11, 15, 25, 0.7)',
-                      border: '1px solid rgba(56, 189, 248, 0.25)',
+                      background: '#ffffff',
+                      border: '1px solid #bae6fd',
                       borderRadius: 'var(--radius-sm)'
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.75rem' }}>
-                        <Layers size={16} color="#38bdf8" />
-                        <h5 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#f0f9ff', margin: 0 }}>
-                          AI Attention Visualization
+                        <Layers size={16} color="#0284c7" />
+                        <h5 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+                          AI Image Highlights
                         </h5>
                       </div>
 
@@ -687,7 +685,7 @@ export default function DoctorReviewDetailModal({
                         {images.length > 0 && (
                           <div>
                             <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginBottom: '0.35rem', fontWeight: 600 }}>
-                              Original Skin Lesion Image
+                              Original Skin Photo
                             </div>
                             <SecureDoctorAssessmentImage
                               assessmentId={detail.assessment_id}
@@ -701,13 +699,13 @@ export default function DoctorReviewDetailModal({
 
                         <div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginBottom: '0.35rem', fontWeight: 600 }}>
-                            Grad-CAM Attention Overlay
+                            AI Highlight Overlay
                           </div>
                           <div style={{
                             borderRadius: 'var(--radius-sm)',
                             overflow: 'hidden',
-                            background: '#0b0f19',
-                            border: '1px solid var(--border-glass)',
+                            background: '#f8fafc',
+                            border: '1px solid #e2e8f0',
                             padding: '0.65rem',
                             display: 'flex',
                             flexDirection: 'column',
@@ -718,18 +716,18 @@ export default function DoctorReviewDetailModal({
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              background: '#020617',
+                              background: '#f1f5f9',
                               borderRadius: '4px',
                               overflow: 'hidden'
                             }}>
                               <img
                                 src={aiScreening.gradcam_overlay}
-                                alt="Grad-CAM Attention Heatmap"
+                                alt="AI Image Highlights"
                                 style={{ maxHeight: '180px', width: '100%', objectFit: 'contain' }}
                               />
                             </div>
                             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                              Target Layer: <code style={{ color: '#38bdf8' }}>MobileNetV3-Small features[12]</code>
+                              Visual Region Highlight
                             </div>
                           </div>
                         </div>
@@ -738,14 +736,14 @@ export default function DoctorReviewDetailModal({
                       <div style={{
                         marginTop: '0.75rem',
                         padding: '0.5rem 0.75rem',
-                        background: 'rgba(56, 189, 248, 0.06)',
-                        borderLeft: '3px solid #38bdf8',
+                        background: '#f0fdf4',
+                        borderLeft: '3px solid #16a34a',
                         borderRadius: '2px',
                         fontSize: '0.72rem',
-                        color: '#94a3b8',
+                        color: '#15803d',
                         lineHeight: 1.4
                       }}>
-                        <strong>Disclaimer:</strong> Visualization indicates image regions that contributed to the model prediction. It is not a diagnostic explanation.
+                        <strong>Note:</strong> Highlights indicate visual image regions that contributed to the model evaluation. This is a decision-support aid and not a medical diagnosis.
                       </div>
                     </div>
                   )}
@@ -753,33 +751,34 @@ export default function DoctorReviewDetailModal({
               ) : (
                 <div style={{
                   padding: '0.85rem',
-                  background: 'rgba(245, 158, 11, 0.1)',
+                  background: '#fffbeb',
+                  border: '1px solid #fde68a',
                   borderRadius: 'var(--radius-sm)',
                   fontSize: '0.825rem',
-                  color: '#fbbf24'
+                  color: '#92400e'
                 }}>
                   {aiScreening?.abstention_reason || assessment?.abstention_reason || "Visual screening was inconclusive or abstained due to low confidence."}
                 </div>
               )}
 
-              <div style={{ fontSize: '0.72rem', color: '#fbbf24', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <div style={{ fontSize: '0.72rem', color: '#92400e', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <Info size={13} />
-                <span>Notice: AI classification is an advisory research aid and does not constitute a diagnostic pronouncement.</span>
+                <span>Notice: AI classification is an advisory clinical aid and does not constitute a diagnostic determination.</span>
               </div>
             </div>
 
-            {/* 5. Deterministic Safety Engine & Red Flags */}
+            {/* 5. Safety Checks & Urgency Level */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: `1.5px solid ${safety?.red_flag_triggered ? 'rgba(225, 29, 72, 0.4)' : 'rgba(2, 132, 199, 0.3)'}`,
+              background: '#f8fafc',
+              border: `1.5px solid ${safety?.red_flag_triggered ? '#fca5a5' : '#e2e8f0'}`,
               borderRadius: 'var(--radius-md)',
               padding: '1.25rem'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <ShieldCheck size={20} color="#10b981" />
+                  <ShieldCheck size={20} color="#16a34a" />
                   <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>
-                    Deterministic Safety Triage Engine
+                    Safety Checks &amp; Urgency Level
                   </h4>
                 </div>
                 {getTriageBadge(safety?.triage_level || assessment?.triage_status)}
@@ -787,16 +786,16 @@ export default function DoctorReviewDetailModal({
 
               {safety?.red_flag_triggered && safety.red_flag_reasons?.length > 0 && (
                 <div style={{
-                  background: 'rgba(225, 29, 72, 0.12)',
-                  border: '1px solid rgba(225, 29, 72, 0.3)',
+                  background: '#fff1f2',
+                  border: '1px solid #fecdd3',
                   borderRadius: 'var(--radius-sm)',
                   padding: '0.85rem',
                   marginBottom: '0.85rem',
-                  color: '#fda4af',
+                  color: '#9f1239',
                   fontSize: '0.825rem'
                 }}>
                   <strong style={{ display: 'block', marginBottom: '0.3rem' }}>
-                    Active Safety Engine Red Flags:
+                    Active Safety Warning Signs:
                   </strong>
                   <ul style={{ paddingLeft: '1.25rem' }}>
                     {safety.red_flag_reasons.map((r, i) => (
@@ -813,29 +812,29 @@ export default function DoctorReviewDetailModal({
 
             {/* 6. Professional Physician Review Form */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.85)',
-              border: '2px solid rgba(2, 132, 199, 0.5)',
+              background: '#ffffff',
+              border: '2px solid #0284c7',
               borderRadius: 'var(--radius-md)',
               padding: '1.5rem',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.4)'
+              boxShadow: '0 4px 16px rgba(0,0,0,0.06)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                <FileEdit size={20} color="#38bdf8" />
+                <FileEdit size={20} color="#0284c7" />
                 <div>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Professional Clinical Review & Orders</h3>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800 }}>Doctor Clinical Review &amp; Recommendations</h3>
                   <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Professional review and recommendations are recorded separately from the original AI prediction and safety-engine result.
+                    Your review and recommendations are recorded separately from the automated screening results.
                   </p>
                 </div>
               </div>
 
               {saveSuccess && (
                 <div style={{
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
                   borderRadius: 'var(--radius-sm)',
                   padding: '0.75rem 1rem',
-                  color: '#34d399',
+                  color: '#15803d',
                   fontSize: '0.85rem',
                   display: 'flex',
                   alignItems: 'center',
@@ -843,17 +842,17 @@ export default function DoctorReviewDetailModal({
                   marginBottom: '1.25rem'
                 }}>
                   <CheckCircle2 size={16} />
-                  <span>Clinical review updated successfully and recorded in the immutable audit log.</span>
+                  <span>Clinical review updated successfully and recorded in the audit log.</span>
                 </div>
               )}
 
               {saveError && (
                 <div style={{
-                  background: 'rgba(225, 29, 72, 0.15)',
-                  border: '1px solid rgba(225, 29, 72, 0.4)',
+                  background: '#fff1f2',
+                  border: '1px solid #fecdd3',
                   borderRadius: 'var(--radius-sm)',
                   padding: '0.75rem 1rem',
-                  color: '#fda4af',
+                  color: '#9f1239',
                   fontSize: '0.85rem',
                   display: 'flex',
                   alignItems: 'center',
@@ -905,8 +904,8 @@ export default function DoctorReviewDetailModal({
                 {/* Patient-Visible Notes */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <label className="form-label" style={{ margin: 0, color: '#38bdf8' }}>
-                      Patient-Facing Clinical Feedback & Advice (Visible to Patient)
+                    <label className="form-label" style={{ margin: 0, color: '#0284c7' }}>
+                      Patient-Facing Clinical Feedback &amp; Advice (Visible to Patient)
                     </label>
                     <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>Patient Visible</span>
                   </div>
@@ -941,7 +940,7 @@ export default function DoctorReviewDetailModal({
                 {/* Private Internal Notes (Strictly Doctor-Only) */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <label className="form-label" style={{ margin: 0, color: '#fbbf24' }}>
+                    <label className="form-label" style={{ margin: 0, color: '#b45309' }}>
                       Private Internal Clinical Notes (Confidential Doctor-Only)
                     </label>
                     <span className="badge badge-amber" style={{ fontSize: '0.65rem' }}>
@@ -992,7 +991,7 @@ export default function DoctorReviewDetailModal({
                       ) : (
                         <>
                           <Save size={16} />
-                          <span>Sign & Save Clinical Review</span>
+                          <span>Sign &amp; Save Clinical Review</span>
                         </>
                       )}
                     </button>

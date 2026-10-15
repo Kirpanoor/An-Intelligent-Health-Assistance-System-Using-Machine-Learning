@@ -26,7 +26,7 @@ export default function Navbar({
   return (
     <header style={{
       borderBottom: '1px solid var(--border-glass)',
-      background: 'rgba(11, 15, 25, 0.85)',
+      background: 'rgba(255, 255, 255, 0.95)',
       backdropFilter: 'blur(12px)',
       position: 'sticky',
       top: 0,
@@ -56,13 +56,12 @@ export default function Navbar({
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.05rem', letterSpacing: '-0.02em' }}>
-                INTELLI<span style={{ color: '#38bdf8' }}>HEALTH</span>
+              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '1.05rem', letterSpacing: '-0.02em', color: 'var(--text-main)' }}>
+                INTELLI<span style={{ color: '#0284c7' }}>HEALTH</span>
               </span>
-              <span className="badge badge-blue" style={{ fontSize: '0.625rem' }}>Phase 3</span>
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-              Skin Health Assessment & Safety Engine
+              Skin Health Support
             </div>
           </div>
         </div>
@@ -73,7 +72,7 @@ export default function Navbar({
             display: 'flex',
             alignItems: 'center',
             gap: '0.35rem',
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: '#f1f5f9',
             padding: '0.25rem',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-glass)'
@@ -115,7 +114,7 @@ export default function Navbar({
               }}
             >
               <PlusCircle size={14} />
-              <span>New Assessment</span>
+              <span>New Skin Check</span>
             </button>
 
             <button
@@ -145,7 +144,7 @@ export default function Navbar({
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: '#f1f5f9',
             padding: '0.25rem',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-glass)'
@@ -221,7 +220,7 @@ export default function Navbar({
                 onClick={onLogout}
                 title="Sign Out"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.06)',
+                  background: '#f1f5f9',
                   border: '1px solid var(--border-glass)',
                   color: 'var(--text-muted)',
                   borderRadius: 'var(--radius-sm)',
@@ -247,28 +246,6 @@ export default function Navbar({
               <span>Sign In</span>
             </button>
           )}
-
-          {/* API Health Pill */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.3rem 0.6rem',
-            borderRadius: '9999px',
-            fontSize: '0.7rem',
-            background: apiHealthy ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-            border: `1px solid ${apiHealthy ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
-            color: apiHealthy ? '#34d399' : '#fbbf24'
-          }}>
-            <span style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              backgroundColor: apiHealthy ? '#10b981' : '#f59e0b',
-              display: 'inline-block'
-            }}></span>
-            <span>{apiHealthy ? 'API Active' : 'Offline'}</span>
-          </div>
         </div>
       </div>
     </header>

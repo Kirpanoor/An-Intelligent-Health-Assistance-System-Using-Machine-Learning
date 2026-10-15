@@ -197,11 +197,11 @@ export default function SkinImageUploader({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>1. Skin Photo Acquisition</h2>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>1. Upload a Skin Photo</h2>
             <span className="badge badge-blue">{images.length}/3 Photos</span>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Upload 1 to 3 clear clinical photos of the affected lesion
+            Upload 1 to 3 clear photos of the skin spot or rash
           </p>
         </div>
       </div>
@@ -247,18 +247,18 @@ export default function SkinImageUploader({
             borderRadius: 'var(--radius-md)',
             overflow: 'hidden',
             border: currentCheck && !currentCheck.quality_passed
-              ? '2px solid rgba(225, 29, 72, 0.6)'
-              : '2px solid rgba(2, 132, 199, 0.4)',
+              ? '2px solid #ef4444'
+              : '2px solid #bae6fd',
             height: '240px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: '#0f172a',
+            background: '#f8fafc',
             marginBottom: '0.75rem'
           }}>
             <img
               src={images[activePreviewIndex]?.previewUrl}
-              alt={`Lesion capture ${activePreviewIndex + 1}`}
+              alt={`Skin capture ${activePreviewIndex + 1}`}
               style={{ maxHeight: '240px', width: 'auto', objectFit: 'contain' }}
             />
 
@@ -267,7 +267,7 @@ export default function SkinImageUploader({
               position: 'absolute',
               top: '0.65rem',
               right: '0.65rem',
-              background: 'rgba(15, 23, 42, 0.9)',
+              background: 'rgba(255, 255, 255, 0.95)',
               backdropFilter: 'blur(6px)',
               padding: '0.35rem 0.65rem',
               borderRadius: '9999px',
@@ -275,51 +275,52 @@ export default function SkinImageUploader({
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
-              border: '1px solid var(--border-glass)'
+              border: '1px solid #e2e8f0',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
             }}>
               {isCheckingQuality ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" color="#38bdf8" />
-                  <span style={{ color: '#38bdf8' }}>Analyzing Quality...</span>
+                  <Loader2 size={13} className="animate-spin" color="#0284c7" />
+                  <span style={{ color: '#0284c7', fontWeight: 600 }}>Analyzing Quality...</span>
                 </>
               ) : currentCheck ? (
                 currentCheck.quality_passed ? (
                   <>
-                    <CheckCircle2 size={13} color="#10b981" />
-                    <span style={{ color: '#34d399', fontWeight: 600 }}>Optical Gate Passed</span>
+                    <CheckCircle2 size={13} color="#16a34a" />
+                    <span style={{ color: '#16a34a', fontWeight: 600 }}>Photo Quality Good</span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle size={13} color="#fb7185" />
-                    <span style={{ color: '#fb7185', fontWeight: 600 }}>Quality Check Failed</span>
+                    <AlertCircle size={13} color="#dc2626" />
+                    <span style={{ color: '#dc2626', fontWeight: 600 }}>Photo Quality Warning</span>
                   </>
                 )
               ) : (
                 <>
-                  <Sparkles size={13} color="#38bdf8" />
-                  <span style={{ color: '#38bdf8' }}>Photo Staged</span>
+                  <Sparkles size={13} color="#0284c7" />
+                  <span style={{ color: '#0284c7', fontWeight: 600 }}>Photo Added</span>
                 </>
               )}
             </div>
           </div>
 
-          {/* Optical Metrics Bar */}
+          {/* Quality Metrics Bar */}
           {currentCheck && (
             <div style={{
               padding: '0.65rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
               marginBottom: '0.75rem',
               fontSize: '0.8rem',
-              background: currentCheck.quality_passed ? 'rgba(16, 185, 129, 0.08)' : 'rgba(225, 29, 72, 0.12)',
-              border: `1px solid ${currentCheck.quality_passed ? 'rgba(16, 185, 129, 0.25)' : 'rgba(225, 29, 72, 0.35)'}`,
-              color: currentCheck.quality_passed ? '#34d399' : '#fecdd3'
+              background: currentCheck.quality_passed ? '#f0fdf4' : '#fef2f2',
+              border: `1px solid ${currentCheck.quality_passed ? '#bbf7d0' : '#fecaca'}`,
+              color: currentCheck.quality_passed ? '#15803d' : '#b91c1c'
             }}>
               <div style={{ fontWeight: 600, marginBottom: '0.2rem' }}>
                 {currentCheck.quality_notes}
               </div>
               {currentCheck.blur_score !== undefined && (
-                <div style={{ fontSize: '0.725rem', opacity: 0.85, display: 'flex', gap: '1rem' }}>
-                  <span>Sharpness Score: <strong>{currentCheck.blur_score}</strong></span>
+                <div style={{ fontSize: '0.725rem', opacity: 0.9, display: 'flex', gap: '1rem', color: currentCheck.quality_passed ? '#166534' : '#991b1b' }}>
+                  <span>Sharpness: <strong>{currentCheck.blur_score}</strong></span>
                   <span>Brightness: <strong>{currentCheck.illumination_mean ?? 'N/A'}</strong></span>
                 </div>
               )}
@@ -343,11 +344,11 @@ export default function SkinImageUploader({
                     overflow: 'hidden',
                     cursor: 'pointer',
                     border: isSelected
-                      ? '2px solid #38bdf8'
+                      ? '2px solid #0284c7'
                       : check && !check.quality_passed
-                      ? '2px solid #e11d48'
-                      : '1px solid var(--border-glass)',
-                    background: '#0b0f19'
+                      ? '2px solid #ef4444'
+                      : '1px solid #cbd5e1',
+                    background: '#f8fafc'
                   }}
                 >
                   <img
@@ -365,7 +366,7 @@ export default function SkinImageUploader({
                       position: 'absolute',
                       top: '2px',
                       right: '2px',
-                      background: 'rgba(225, 29, 72, 0.85)',
+                      background: 'rgba(225, 29, 72, 0.9)',
                       border: 'none',
                       borderRadius: '50%',
                       width: '18px',
@@ -384,7 +385,7 @@ export default function SkinImageUploader({
                     position: 'absolute',
                     bottom: '2px',
                     left: '2px',
-                    background: 'rgba(0,0,0,0.7)',
+                    background: 'rgba(15, 23, 42, 0.75)',
                     color: '#fff',
                     fontSize: '0.65rem',
                     padding: '0 4px',
@@ -405,8 +406,8 @@ export default function SkinImageUploader({
                   width: '64px',
                   height: '64px',
                   borderRadius: 'var(--radius-sm)',
-                  border: '1.5px dashed rgba(255, 255, 255, 0.25)',
-                  background: 'rgba(15, 23, 42, 0.4)',
+                  border: '1.5px dashed #cbd5e1',
+                  background: '#f8fafc',
                   color: 'var(--text-muted)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -416,7 +417,7 @@ export default function SkinImageUploader({
                   fontSize: '0.7rem'
                 }}
               >
-                <Upload size={16} color="#38bdf8" />
+                <Upload size={16} color="#0284c7" />
                 <span>Add +</span>
               </button>
             )}
@@ -428,12 +429,12 @@ export default function SkinImageUploader({
           <div
             onClick={() => fileInputRef.current && fileInputRef.current.click()}
             style={{
-              border: '2px dashed rgba(255, 255, 255, 0.15)',
+              border: '2px dashed #cbd5e1',
               borderRadius: 'var(--radius-md)',
               padding: '2.5rem 1.5rem',
               textAlign: 'center',
               cursor: 'pointer',
-              background: 'rgba(15, 23, 42, 0.4)',
+              background: '#f8fafc',
               transition: 'all 0.2s ease'
             }}
           >
@@ -441,12 +442,12 @@ export default function SkinImageUploader({
               width: '56px',
               height: '56px',
               borderRadius: '50%',
-              background: 'rgba(2, 132, 199, 0.15)',
+              background: '#e0f2fe',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               marginBottom: '1rem',
-              color: '#38bdf8'
+              color: '#0284c7'
             }}>
               <Upload size={28} />
             </div>
@@ -480,10 +481,10 @@ export default function SkinImageUploader({
               marginTop: '0.75rem',
               padding: '0.6rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              background: 'rgba(245, 158, 11, 0.15)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
+              background: '#fffbeb',
+              border: '1px solid #fde68a',
               fontSize: '0.8rem',
-              color: '#fbbf24',
+              color: '#92400e',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem'
@@ -505,22 +506,22 @@ export default function SkinImageUploader({
         style={{ display: 'none' }}
       />
 
-      {/* Clinical Photography Guidelines */}
+      {/* Photography Guidelines */}
       <div style={{
-        background: 'rgba(2, 132, 199, 0.08)',
-        border: '1px solid rgba(2, 132, 199, 0.2)',
+        background: '#f0f9ff',
+        border: '1px solid #bae6fd',
         borderRadius: 'var(--radius-md)',
         padding: '0.9rem',
         fontSize: '0.8rem'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, color: '#38bdf8', marginBottom: '0.4rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, color: '#0369a1', marginBottom: '0.4rem' }}>
           <Info size={14} />
-          <span>Optimal Clinical Image Guidance</span>
+          <span>Photo Tips for Best Results</span>
         </div>
         <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          <li>Hold camera steady 10–15 cm from the skin to achieve sharp focus.</li>
-          <li>Ensure bright, indirect daylight (avoid harsh glare or dark shadows).</li>
-          <li>Upload different angles or a close-up and wide shot for best triage coverage.</li>
+          <li>Hold your camera steady about 10–15 cm (4–6 inches) away to ensure a sharp focus.</li>
+          <li>Ensure good, direct daylight or lighting (avoid shadows or bright camera glare).</li>
+          <li>Center the skin spot in the frame. You can add both a close-up and a wider photo.</li>
         </ul>
       </div>
     </div>

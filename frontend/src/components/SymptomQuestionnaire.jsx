@@ -39,23 +39,23 @@ export default function SymptomQuestionnaire({
       <div
         className="form-group"
         style={required && unanswered
-          ? { borderLeft: '3px solid #f43f5e', paddingLeft: '0.85rem', marginLeft: '-0.85rem' }
+          ? { borderLeft: '3px solid #e11d48', paddingLeft: '0.85rem', marginLeft: '-0.85rem' }
           : {}}
       >
         <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.35rem' }}>
           <span>{label}</span>
           {required && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <span style={{ color: '#fb7185', fontSize: '0.75rem', fontWeight: 700 }}>*Safety Critical</span>
+              <span style={{ color: '#e11d48', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
               {unanswered && (
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
-                  background: 'rgba(244, 63, 94, 0.15)',
-                  border: '1px solid rgba(244, 63, 94, 0.5)',
+                  background: '#fff1f2',
+                  border: '1px solid #fecdd3',
                   borderRadius: '9999px',
                   padding: '0.1rem 0.5rem',
                   fontSize: '0.7rem',
-                  color: '#fda4af',
+                  color: '#e11d48',
                   fontWeight: 600
                 }}>
                   <AlertCircle size={10} />
@@ -99,54 +99,54 @@ export default function SymptomQuestionnaire({
     <div className="glass-panel" style={{ padding: '1.75rem', height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>2. Adaptive Symptom Questionnaire</h2>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>2. Tell Us About Your Skin Concern</h2>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Structured clinical indicators evaluated by the Deterministic Safety Engine
+            Answer a few quick questions to help our safety checks provide clear guidance
           </p>
         </div>
-        <span className="badge badge-amber">Red-Flag Engine</span>
+        <span className="badge badge-amber">Important Warning Signs</span>
       </div>
 
       <form onSubmit={onSubmit}>
         {/* Question 1 — Safety critical */}
         <TriStateGroup
           field="spontaneous_bleeding"
-          label="1. Does the lesion bleed actively or spontaneously without trauma?"
+          label="1. Does the skin spot bleed on its own without injury or scratching?"
           required
         />
 
         {/* Question 2 — Safety critical */}
         <TriStateGroup
           field="rapid_growth_or_change"
-          label="2. Has the lesion rapidly enlarged, darkened, or changed shape?"
+          label="2. Has the spot grown quickly, become darker, or changed shape recently?"
           required
         />
 
         {/* Question 3 — Standard */}
         <TriStateGroup
           field="elevation_change"
-          label="3. Has the lesion become newly raised, thickened, or bumpy?"
+          label="3. Has the spot recently become raised, thickened, or bumpy?"
           required
         />
 
         {/* Question 4: Pain Score */}
         <div className="form-group">
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-            <label className="form-label">4. Pain or Tenderness Severity (0 to 10):</label>
+            <label className="form-label">4. How painful or tender is the spot? (0 to 10)</label>
             <span style={{
               fontWeight: 700,
               color: symptoms.pain_not_sure
-                ? '#fbbf24'
+                ? '#b45309'
                 : symptoms.pain_score >= 8
-                  ? '#f43f5e'
+                  ? '#e11d48'
                   : symptoms.pain_score >= 4
-                    ? '#fbbf24'
-                    : '#34d399',
+                    ? '#d97706'
+                    : '#16a34a',
               fontSize: '0.9rem'
             }}>
               {symptoms.pain_not_sure
                 ? 'Pain: Unsure'
-                : `${symptoms.pain_score} / 10 ${symptoms.pain_score >= 8 ? '(Severe Alert)' : ''}`}
+                : `${symptoms.pain_score} / 10 ${symptoms.pain_score >= 8 ? '(Severe Pain)' : ''}`}
             </span>
           </div>
 
@@ -179,20 +179,20 @@ export default function SymptomQuestionnaire({
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-dim)', marginTop: '0.2rem' }}>
             <span>0 (None)</span>
             <span>5 (Moderate)</span>
-            <span>10 (Severe / Excruciating)</span>
+            <span>10 (Severe Pain)</span>
           </div>
         </div>
 
         {/* Question 5 — Safety critical */}
         <TriStateGroup
           field="itching"
-          label="5. Is the lesion causing itching or irritation?"
+          label="5. Does the spot itch, burn, or feel irritated?"
           required
         />
 
         {/* Question 6: Duration */}
         <div className="form-group">
-          <label className="form-label">6. Approximate Duration (Weeks):</label>
+          <label className="form-label">6. About how many weeks have you had this spot?</label>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
             <input
               type="number"
@@ -220,12 +220,12 @@ export default function SymptomQuestionnaire({
 
         {/* Question 7: Additional Notes */}
         <div className="form-group">
-          <label className="form-label">7. Additional Information / Anatomic Location (Optional):</label>
+          <label className="form-label">7. Any extra details or body location? (Optional):</label>
           <textarea
             rows="2"
             maxLength={1000}
             className="form-control"
-            placeholder="e.g. Located on left shoulder, noticed after sun exposure..."
+            placeholder="e.g. On my left shoulder, noticed about a month ago..."
             value={symptoms.additional_notes || ''}
             onChange={(e) => updateField('additional_notes', e.target.value)}
           />
@@ -247,25 +247,25 @@ export default function SymptomQuestionnaire({
             {isSubmitting ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                <span>Running Safety Triage Engine...</span>
+                <span>Checking Safety Signs &amp; Results...</span>
               </>
             ) : (
               <>
                 <ShieldAlert size={18} />
-                <span>Submit Skin Assessment &amp; Run Triage</span>
+                <span>Submit Skin Check</span>
               </>
             )}
           </button>
 
           {!hasImage && (
-            <p style={{ fontSize: '0.75rem', color: '#fbbf24', textAlign: 'center', marginTop: '0.4rem' }}>
+            <p style={{ fontSize: '0.75rem', color: '#b45309', textAlign: 'center', marginTop: '0.4rem' }}>
               Please upload at least 1 skin photo above before submitting.
             </p>
           )}
 
           {hasQualityFailure && (
-            <p style={{ fontSize: '0.75rem', color: '#fb7185', textAlign: 'center', marginTop: '0.4rem' }}>
-              One or more photos failed optical quality check. Please replace or retake blurry/dark photos.
+            <p style={{ fontSize: '0.75rem', color: '#b91c1c', textAlign: 'center', marginTop: '0.4rem' }}>
+              One or more photos may be blurry or dark. Please replace or retake them for a reliable check.
             </p>
           )}
 
@@ -274,10 +274,10 @@ export default function SymptomQuestionnaire({
               marginTop: '0.65rem',
               padding: '0.6rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
-              background: 'rgba(244, 63, 94, 0.08)',
-              border: '1px solid rgba(244, 63, 94, 0.3)',
+              background: '#fff1f2',
+              border: '1px solid #fecdd3',
               fontSize: '0.78rem',
-              color: '#fda4af',
+              color: '#9f1239',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, marginBottom: '0.35rem' }}>
                 <AlertCircle size={13} />

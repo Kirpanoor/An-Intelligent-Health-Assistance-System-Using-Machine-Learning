@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar.jsx';
 import SafetyBanner from './components/SafetyBanner.jsx';
-import ResearchStatusCard from './components/ResearchStatusCard.jsx';
 import PatientDashboard from './components/PatientDashboard.jsx';
 import SkinImageUploader from './components/SkinImageUploader.jsx';
 import SymptomQuestionnaire from './components/SymptomQuestionnaire.jsx';
@@ -29,7 +28,7 @@ export default function App() {
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  // Phase 3 Images State (1 to 3 images)
+  // Skin Images State (1 to 3 images)
   const [images, setImages] = useState([]);
   const [qualityChecks, setQualityChecks] = useState({});
 
@@ -149,10 +148,10 @@ export default function App() {
 
   // Safety-critical questions the patient MUST explicitly answer.
   const REQUIRED_SAFETY_FIELDS = [
-    { key: 'spontaneous_bleeding',  label: 'Q1 — Does the lesion bleed actively or spontaneously?' },
-    { key: 'rapid_growth_or_change', label: 'Q2 — Has the lesion rapidly enlarged, darkened, or changed shape?' },
-    { key: 'elevation_change',      label: 'Q3 — Has the lesion become newly raised, thickened, or bumpy?' },
-    { key: 'itching',               label: 'Q5 — Is the lesion causing itching or irritation?' },
+    { key: 'spontaneous_bleeding',  label: 'Question 1: Does the skin spot bleed on its own?' },
+    { key: 'rapid_growth_or_change', label: 'Question 2: Has the spot grown quickly or changed shape/color?' },
+    { key: 'elevation_change',      label: 'Question 3: Has the spot become newly raised or bumpy?' },
+    { key: 'itching',               label: 'Question 5: Does the spot itch or feel irritated?' },
   ];
 
   // Fields still unanswered (null) by the patient.
@@ -160,7 +159,7 @@ export default function App() {
     .filter(f => symptoms[f.key] === null)
     .map(f => f.label);
 
-  // Form Submission: Create Assessment (Phase 3 Backend Endpoint)
+  // Form Submission: Create Assessment
   const handleSubmitAssessment = async (e) => {
     e.preventDefault();
     if (!authToken) {
@@ -249,7 +248,6 @@ export default function App() {
       <SafetyBanner />
 
       <main className="container" style={{ padding: '2rem 1.5rem', flex: 1 }}>
-        <ResearchStatusCard />
 
         {/* ── PATIENT EXPERIENCE ── */}
         {activeRole === 'PATIENT' && (
@@ -280,9 +278,9 @@ export default function App() {
                   gap: '1rem'
                 }}>
                   <div>
-                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800 }}>New Skin Health Assessment</h2>
+                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800 }}>New Skin Check</h2>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                      Follow Step 1 (Upload Photos) and Step 2 (Symptom Questionnaire) to evaluate with the Safety Engine
+                      Follow Step 1 (Upload Photos) and Step 2 (Tell Us About Your Skin Concern) for personalized safety guidance
                     </p>
                   </div>
                   <button
@@ -334,7 +332,7 @@ export default function App() {
           </div>
         )}
 
-        {/* ── DOCTOR PORTAL (PHASE 5B REAL IMPLEMENTATION) ── */}
+        {/* ── DOCTOR PORTAL ── */}
         {activeRole === 'DOCTOR' && (
           <DoctorPortal
             currentUser={currentUser}
@@ -379,16 +377,16 @@ export default function App() {
         borderTop: '1px solid var(--border-glass)',
         padding: '1.5rem 0',
         marginTop: '3rem',
-        background: 'rgba(11, 15, 25, 0.9)',
-        fontSize: '0.8rem',
+        background: '#ffffff',
+        fontSize: '0.825rem',
         color: 'var(--text-dim)'
       }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <strong>Project-Based Learning (PBL) Prototype</strong> — Phase 5B Doctor Portal & Clinical Decision Support
+            <strong>Intelligent Health Assistance</strong> — Clinical Decision Support & Skin Health Check
           </div>
           <div>
-            Department of Computer Science & Engineering • Clinical Safety Oversight Active
+            Designed for patient safety and professional clinical review.
           </div>
         </div>
       </footer>

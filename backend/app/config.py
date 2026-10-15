@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     ML_MODEL_PATH: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "ml", "models", "saved")
     CONFIDENCE_THRESHOLD_UNSURE: float = 0.60
     CONFIDENCE_THRESHOLD_HIGH: float = 0.85
-    LAPLACIAN_BLUR_THRESHOLD: float = 80.0
+    LAPLACIAN_BLUR_THRESHOLD: float = 35.0
     
     # Emergency / Referral Contacts
     EMERGENCY_CONTACT_PHONE: str = "911 / Local Emergency Services"

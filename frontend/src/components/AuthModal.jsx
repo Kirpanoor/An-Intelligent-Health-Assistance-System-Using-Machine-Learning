@@ -164,7 +164,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
     <div style={{
       position: 'fixed',
       top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(0, 0, 0, 0.82)',
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
       backdropFilter: 'blur(8px)',
       display: 'flex',
       alignItems: 'center',
@@ -177,10 +177,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
         width: '100%',
         maxHeight: '90vh',
         overflowY: 'auto',
-        background: '#0f172a',
-        border: '1px solid rgba(2, 132, 199, 0.35)',
+        background: '#ffffff',
+        border: '1.5px solid #bae6fd',
         padding: '2rem',
-        borderRadius: 'var(--radius-xl)'
+        borderRadius: 'var(--radius-xl)',
+        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)'
       }}>
         {/* Modal Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
@@ -188,7 +189,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
             <span className="badge badge-blue" style={{ marginBottom: '0.4rem' }}>
               {isRegister ? 'Account Registration' : 'System Authentication'}
             </span>
-            <h3 style={{ fontSize: '1.35rem', fontWeight: 800 }}>
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)' }}>
               {isRegister ? 'Create New Account' : 'Sign in to Health Portal'}
             </h3>
           </div>
@@ -214,13 +215,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
               gap: '0.5rem',
               padding: '0.65rem 1rem',
               borderRadius: 'var(--radius-md)',
-              background: 'rgba(2, 132, 199, 0.15)',
-              border: '1px solid rgba(2, 132, 199, 0.4)',
-              color: '#38bdf8',
+              background: '#f0f9ff',
+              border: '1px solid #bae6fd',
+              color: '#0284c7',
               fontWeight: 600,
               fontSize: '0.85rem',
               cursor: 'pointer',
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
             }}
           >
             <Sparkles size={15} />
@@ -239,13 +241,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
               gap: '0.5rem',
               padding: '0.65rem 1rem',
               borderRadius: 'var(--radius-md)',
-              background: 'rgba(13, 148, 136, 0.15)',
-              border: '1px solid rgba(13, 148, 136, 0.4)',
-              color: '#34d399',
+              background: '#f0fdfa',
+              border: '1px solid #99f6e4',
+              color: '#0d9488',
               fontWeight: 600,
               fontSize: '0.85rem',
               cursor: 'pointer',
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
             }}
           >
             <Stethoscope size={15} />
@@ -268,9 +271,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
 
         {error && (
           <div style={{
-            background: 'rgba(225, 29, 72, 0.15)',
-            border: '1px solid rgba(225, 29, 72, 0.35)',
-            color: '#fda4af',
+            background: '#fff1f2',
+            border: '1px solid #fecdd3',
+            color: '#be123c',
             padding: '0.65rem 0.85rem',
             borderRadius: 'var(--radius-sm)',
             fontSize: '0.825rem',
@@ -297,8 +300,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
                       padding: '0.5rem',
                       borderRadius: 'var(--radius-sm)',
                       border: `1.5px solid ${role === 'PATIENT' ? '#0284c7' : 'var(--border-glass)'}`,
-                      background: role === 'PATIENT' ? 'rgba(2, 132, 199, 0.2)' : 'rgba(15, 23, 42, 0.6)',
-                      color: role === 'PATIENT' ? '#38bdf8' : 'var(--text-muted)',
+                      background: role === 'PATIENT' ? '#f0f9ff' : '#ffffff',
+                      color: role === 'PATIENT' ? '#0284c7' : 'var(--text-muted)',
                       fontWeight: 600,
                       fontSize: '0.825rem',
                       cursor: 'pointer'
@@ -313,8 +316,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
                       padding: '0.5rem',
                       borderRadius: 'var(--radius-sm)',
                       border: `1.5px solid ${role === 'DOCTOR' ? '#0d9488' : 'var(--border-glass)'}`,
-                      background: role === 'DOCTOR' ? 'rgba(13, 148, 136, 0.2)' : 'rgba(15, 23, 42, 0.6)',
-                      color: role === 'DOCTOR' ? '#34d399' : 'var(--text-muted)',
+                      background: role === 'DOCTOR' ? '#f0fdfa' : '#ffffff',
+                      color: role === 'DOCTOR' ? '#0d9488' : 'var(--text-muted)',
                       fontWeight: 600,
                       fontSize: '0.825rem',
                       cursor: 'pointer'
@@ -430,7 +433,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
               <button
                 type="button"
                 onClick={() => setIsRegister(false)}
-                style={{ background: 'transparent', border: 'none', color: '#38bdf8', cursor: 'pointer', fontWeight: 600 }}
+                style={{ background: 'transparent', border: 'none', color: '#0284c7', cursor: 'pointer', fontWeight: 600 }}
               >
                 Sign In
               </button>
@@ -441,7 +444,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
               <button
                 type="button"
                 onClick={() => setIsRegister(true)}
-                style={{ background: 'transparent', border: 'none', color: '#38bdf8', cursor: 'pointer', fontWeight: 600 }}
+                style={{ background: 'transparent', border: 'none', color: '#0284c7', cursor: 'pointer', fontWeight: 600 }}
               >
                 Create Account
               </button>
