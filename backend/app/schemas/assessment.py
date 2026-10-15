@@ -165,7 +165,8 @@ class SkinAssessmentDetail(BaseModel):
 
 class ImageQualityCheckResponse(BaseModel):
     """
-    Real-time optical pre-validation check result.
+    Real-time optical and content pre-validation check result.
+    Evaluates clarity, dermal tissue content, and domain compatibility.
     """
     quality_passed: bool
     quality_notes: str
@@ -173,4 +174,11 @@ class ImageQualityCheckResponse(BaseModel):
     illumination_mean: float
     width: int
     height: int
+    clarity_passed: bool = True
+    lesion_detected: bool = True
+    domain_compatible: bool = True
+    failure_stage: Optional[str] = None
+    skin_fraction: Optional[float] = None
+    domain_similarity: Optional[float] = None
+
 

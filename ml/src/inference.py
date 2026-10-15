@@ -257,6 +257,7 @@ def predict(
     image_source: str | Path | bytes,
     confidence_threshold: float = CONFIDENCE_MIN,
     include_gradcam: bool = False,
+    check_domain: bool = False,
 ) -> InferenceResult:
     """
     Run skin lesion classification on a single image.
@@ -267,6 +268,8 @@ def predict(
                               below this, status="inconclusive" is returned.
                               Default: 0.60 (matches backend CONFIDENCE_THRESHOLD_UNSURE).
         include_gradcam:      If True, generates Grad-CAM model attention overlay.
+        check_domain:         If True, verifies dermal content and in-distribution
+                              domain compatibility before classification.
 
     Returns:
         InferenceResult — always returned, never raises.
@@ -296,6 +299,34 @@ def predict(
             disclaimer=_DISCLAIMER,
             error_message=f"Preprocessing failed: {exc}",
         )
+
+    # ── Out-of-Distribution & Skin Lesion Suitability Gate ───────────────────
+    if check_domain:
+        try:
+            try:
+                from ml.src.ood_validator import validate_skin_lesion_suitability
+            except (ImportError, ModuleNotFoundError):
+                from ood_validator import validate_skin_lesion_suitability
+
+            ood_res = validate_skin_lesion_suitability(image_source, model=model)
+            if not ood_res.get("suitable", True):
+                return InferenceResult(
+                    status="inconclusive",
+                    predicted_class=None,
+                    predicted_label=None,
+                    confidence=None,
+                    class_probabilities={},
+                    model_version=model_version,
+                    disclaimer=_DISCLAIMER,
+                    error_message=ood_res.get(
+                        "message",
+                        "Unable to analyze this image. Please upload a clear, close-up photo of one skin spot."
+                    ),
+                    gradcam_overlay=None,
+                    explanation_type=None,
+                )
+        except Exception:
+            pass
 
     # ── Inference ─────────────────────────────────────────────────────────────
     try:

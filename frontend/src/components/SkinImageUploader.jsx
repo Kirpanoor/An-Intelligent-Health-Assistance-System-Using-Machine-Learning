@@ -316,7 +316,7 @@ export default function SkinImageUploader({
   return (
     <div className="glass-panel" style={{ padding: '1.75rem', height: '100%' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>1. Upload a Skin Photo</h2>
@@ -326,6 +326,26 @@ export default function SkinImageUploader({
             Upload 1 to 3 clear photos of the skin spot or rash
           </p>
         </div>
+      </div>
+
+      {/* Photography Guidelines — Prominently Displayed Before Capture / Upload */}
+      <div style={{
+        background: '#f0f9ff',
+        border: '1px solid #bae6fd',
+        borderRadius: 'var(--radius-md)',
+        padding: '0.85rem 1rem',
+        marginBottom: '1.25rem',
+        fontSize: '0.8rem'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#0369a1', marginBottom: '0.35rem' }}>
+          <Info size={15} />
+          <span>How to Photograph the Skin Spot</span>
+        </div>
+        <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
+          <li><strong>Close-up framing:</strong> Hold the camera about 10–15 cm (4–6 inches) away with the spot centered and in focus.</li>
+          <li><strong>Even lighting:</strong> Use direct, natural daylight or good room lighting (avoid shadows and camera flash glare).</li>
+          <li><strong>Skin spots only:</strong> Only close-up photos of skin spots are supported. Unrelated pictures (documents, objects, food, pets, scenery) will be rejected.</li>
+        </ul>
       </div>
 
       {/* Camera Stream View */}
@@ -441,18 +461,28 @@ export default function SkinImageUploader({
               {isCheckingQuality ? (
                 <>
                   <Loader2 size={13} className="animate-spin" color="#0284c7" />
-                  <span style={{ color: '#0284c7', fontWeight: 600 }}>Analyzing Quality...</span>
+                  <span style={{ color: '#0284c7', fontWeight: 600 }}>Analyzing Image...</span>
                 </>
               ) : currentCheck ? (
                 currentCheck.quality_passed ? (
                   <>
                     <CheckCircle2 size={13} color="#16a34a" />
-                    <span style={{ color: '#16a34a', fontWeight: 600 }}>Photo Quality Good</span>
+                    <span style={{ color: '#16a34a', fontWeight: 600 }}>Suitable Lesion Photo</span>
+                  </>
+                ) : currentCheck.failure_stage === 'lesion_content' ? (
+                  <>
+                    <AlertCircle size={13} color="#dc2626" />
+                    <span style={{ color: '#dc2626', fontWeight: 600 }}>Invalid Image Type</span>
+                  </>
+                ) : currentCheck.failure_stage === 'domain_compatibility' ? (
+                  <>
+                    <AlertCircle size={13} color="#dc2626" />
+                    <span style={{ color: '#dc2626', fontWeight: 600 }}>Unsupported Subject</span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle size={13} color="#dc2626" />
-                    <span style={{ color: '#dc2626', fontWeight: 600 }}>Photo Quality Warning</span>
+                    <AlertCircle size={13} color="#d97706" />
+                    <span style={{ color: '#d97706', fontWeight: 600 }}>Photo Quality Warning</span>
                   </>
                 )
               ) : (
@@ -464,26 +494,37 @@ export default function SkinImageUploader({
             </div>
           </div>
 
-          {/* Quality Metrics Bar */}
+          {/* Quality Metrics & Validation Details Bar */}
           {currentCheck && (
             <div style={{
-              padding: '0.65rem 0.85rem',
+              padding: '0.75rem 0.95rem',
               borderRadius: 'var(--radius-sm)',
               marginBottom: '0.75rem',
               fontSize: '0.8rem',
               background: currentCheck.quality_passed ? '#f0fdf4' : '#fef2f2',
-              border: `1px solid ${currentCheck.quality_passed ? '#bbf7d0' : '#fecaca'}`,
+              border: `1.5px solid ${currentCheck.quality_passed ? '#bbf7d0' : '#fecaca'}`,
               color: currentCheck.quality_passed ? '#15803d' : '#b91c1c'
             }}>
-              <div style={{ fontWeight: 600, marginBottom: '0.2rem' }}>
+              <div style={{ fontWeight: 700, marginBottom: '0.35rem', lineHeight: 1.4 }}>
                 {currentCheck.quality_notes}
               </div>
-              {currentCheck.blur_score !== undefined && (
-                <div style={{ fontSize: '0.725rem', opacity: 0.9, display: 'flex', gap: '1rem', color: currentCheck.quality_passed ? '#166534' : '#991b1b' }}>
+              <div style={{
+                fontSize: '0.725rem',
+                opacity: 0.95,
+                display: 'flex',
+                gap: '0.85rem',
+                flexWrap: 'wrap',
+                color: currentCheck.quality_passed ? '#166534' : '#991b1b',
+                borderTop: `1px solid ${currentCheck.quality_passed ? '#dcfce7' : '#fee2e2'}`,
+                paddingTop: '0.35rem'
+              }}>
+                <span>Clarity: <strong>{currentCheck.clarity_passed ? 'Passed' : 'Blurry/Poor Lighting'}</strong></span>
+                <span>Skin Lesion: <strong>{currentCheck.lesion_detected ? 'Verified' : 'Not Detected'}</strong></span>
+                <span>Domain Match: <strong>{currentCheck.domain_compatible ? 'Supported' : 'Out of Scope'}</strong></span>
+                {currentCheck.blur_score !== undefined && (
                   <span>Sharpness: <strong>{currentCheck.blur_score}</strong></span>
-                  <span>Brightness: <strong>{currentCheck.illumination_mean ?? 'N/A'}</strong></span>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 
@@ -684,25 +725,6 @@ export default function SkinImageUploader({
         onChange={handleFileInputChange}
         style={{ display: 'none' }}
       />
-
-      {/* Photography Guidelines */}
-      <div style={{
-        background: '#f0f9ff',
-        border: '1px solid #bae6fd',
-        borderRadius: 'var(--radius-md)',
-        padding: '0.9rem',
-        fontSize: '0.8rem'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, color: '#0369a1', marginBottom: '0.4rem' }}>
-          <Info size={14} />
-          <span>Photo Tips for Best Results</span>
-        </div>
-        <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          <li>Hold your camera steady about 10–15 cm (4–6 inches) away to ensure a sharp focus.</li>
-          <li>Ensure good, direct daylight or lighting (avoid shadows or bright camera glare).</li>
-          <li>Center the skin spot in the frame. You can add both a close-up and a wider photo.</li>
-        </ul>
-      </div>
     </div>
   );
 }

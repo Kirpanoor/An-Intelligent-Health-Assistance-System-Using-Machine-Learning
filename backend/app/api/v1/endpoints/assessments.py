@@ -114,7 +114,13 @@ async def precheck_image(
         blur_score=check_res["blur_score"],
         illumination_mean=check_res["illumination_mean"],
         width=check_res["width"],
-        height=check_res["height"]
+        height=check_res["height"],
+        clarity_passed=check_res.get("clarity_passed", True),
+        lesion_detected=check_res.get("lesion_detected", True),
+        domain_compatible=check_res.get("domain_compatible", True),
+        failure_stage=check_res.get("failure_stage"),
+        skin_fraction=check_res.get("skin_fraction"),
+        domain_similarity=check_res.get("domain_similarity"),
     )
 
 

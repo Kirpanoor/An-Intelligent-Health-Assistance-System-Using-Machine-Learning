@@ -70,14 +70,14 @@ def client():
 # ─── Helpers ───────────────────────────────────────────────────────────────────
 
 def make_sharp_image(width=300, height=300) -> bytes:
-    img = Image.new("RGB", (width, height), color=(240, 240, 240))
+    img = Image.new("RGB", (width, height), color=(220, 175, 140))
     draw = ImageDraw.Draw(img)
     for i in range(10, width - 10, 15):
-        draw.line([(i, 0), (i, height)], fill=(20, 20, 20), width=3)
-        draw.line([(0, i), (width, i)], fill=(20, 20, 20), width=3)
-    draw.ellipse([50, 50, width - 50, height - 50], fill=(160, 40, 40), outline=(0, 0, 0), width=4)
+        draw.line([(i, 0), (i, height)], fill=(60, 30, 20), width=2)
+        draw.line([(0, i), (width, i)], fill=(60, 30, 20), width=2)
+    draw.ellipse([60, 60, width - 60, height - 60], fill=(110, 55, 45), outline=(40, 20, 15), width=4)
     buf = io.BytesIO()
-    img.save(buf, format="JPEG")
+    img.save(buf, format="JPEG", quality=95)
     return buf.getvalue()
 
 

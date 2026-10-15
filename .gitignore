@@ -59,6 +59,7 @@ ml/models/saved/*
 !ml/models/saved/class_names.json
 !ml/models/saved/metrics.json
 !ml/models/saved/training_config.json
+!ml/models/saved/ood_prototypes.json
 *.pt
 !ml/models/saved/best_model.pt
 *.pth
