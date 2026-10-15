@@ -547,17 +547,28 @@ class TestDoctorReviewWorkflow:
         assert "DOCTOR_SUBMITTED_REVIEW" in action_types
 
     def test_demo_doctor_appears_in_directory(self, client):
-        """13. Verified active demo doctor (Dr. Sarah Mitchell, MD) appears in GET /api/v1/reviews/doctors."""
+        """13. Verified active demo doctors appear in GET /api/v1/reviews/doctors with varied specialties."""
         patient = register_and_login(client, "pat_demo_dir_check@test.internal", role="PATIENT")
         res = client.get("/api/v1/reviews/doctors", headers={"Authorization": f"Bearer {patient['token']}"})
         assert res.status_code == 200
         docs = res.json()
-        assert len(docs) >= 1
-        demo_doc = next((d for d in docs if "Sarah Mitchell" in d["full_name"]), None)
-        assert demo_doc is not None, "Dr. Sarah Mitchell must appear in the clinician directory"
-        assert demo_doc["is_verified"] is True
-        assert demo_doc["specialization"] == "Dermatology & Cutaneous Oncology"
-        assert demo_doc["clinic_name"] == "Metro Dermatology & Skin Surgery Center"
+        assert len(docs) >= 3, f"Expected at least 3 seeded clinicians, got {len(docs)}"
+
+        sarah = next((d for d in docs if "Sarah Mitchell" in d["full_name"]), None)
+        assert sarah is not None, "Dr. Sarah Mitchell must appear in the clinician directory"
+        assert sarah["is_verified"] is True
+        assert sarah["specialization"] == "Dermatology & Cutaneous Oncology"
+        assert sarah["clinic_name"] == "Metro Dermatology & Skin Surgery Center"
+
+        marcus = next((d for d in docs if "Marcus Vance" in d["full_name"]), None)
+        assert marcus is not None, "Dr. Marcus Vance must appear in the clinician directory"
+        assert marcus["is_verified"] is True
+        assert marcus["specialization"] == "General Dermatology & Dermoscopy"
+
+        elena = next((d for d in docs if "Elena Rostova" in d["full_name"]), None)
+        assert elena is not None, "Dr. Elena Rostova must appear in the clinician directory"
+        assert elena["is_verified"] is True
+        assert elena["specialization"] == "Pediatric & Adolescent Dermatology"
 
     def test_unverified_and_inactive_doctors_excluded_from_directory(self, client):
         """14. Unverified doctors and inactive doctors are strictly excluded from directory."""
@@ -584,4 +595,28 @@ class TestDoctorReviewWorkflow:
         user_ids = [d["user_id"] for d in docs]
         assert unverified_doc["user_id"] not in user_ids, "Unverified doctor must not appear in directory"
         assert inactive_doc["user_id"] not in user_ids, "Inactive doctor must not appear in directory"
+
+    def test_all_demo_doctors_can_login_and_access_portal(self, client):
+        """15. All seeded demo clinicians can authenticate with Password123! and query review queue."""
+        demo_emails = [
+            ("demo.doctor@health.internal", "Dr. Sarah Mitchell, MD [DEMO]"),
+            ("demo.marcus@health.internal", "Dr. Marcus Vance, MD [DEMO]"),
+            ("demo.elena@health.internal", "Dr. Elena Rostova, MD [DEMO]"),
+        ]
+        for email, full_name in demo_emails:
+            login_res = client.post("/api/v1/auth/login", json={"email": email, "password": "Password123!"})
+            assert login_res.status_code == 200, f"Demo login failed for {email}: {login_res.text}"
+            token_data = login_res.json()
+            assert token_data["role"] == "DOCTOR"
+            assert token_data["full_name"] == full_name
+            assert "access_token" in token_data
+
+            # Access doctor review queue
+            queue_res = client.get(
+                "/api/v1/doctor/reviews",
+                headers={"Authorization": f"Bearer {token_data['access_token']}"}
+            )
+            assert queue_res.status_code == 200, f"Queue access failed for {email}: {queue_res.text}"
+            assert isinstance(queue_res.json(), list)
+
 

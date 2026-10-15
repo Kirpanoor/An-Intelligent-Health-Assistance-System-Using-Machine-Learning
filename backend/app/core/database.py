@@ -53,12 +53,43 @@ def ensure_schema_compatibility(db_engine=engine) -> None:
         pass
 
 
+DEMO_CLINICIANS = [
+    {
+        "email": "demo.doctor@health.internal",
+        "full_name": "Dr. Sarah Mitchell, MD [DEMO]",
+        "license_number": "MD-DERM-2026-991",
+        "specialization": "Dermatology & Cutaneous Oncology",
+        "clinic_name": "Metro Dermatology & Skin Surgery Center",
+        "clinic_address": "Suite 400, Metro Health Pavilion, Medical District",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+    {
+        "email": "demo.marcus@health.internal",
+        "full_name": "Dr. Marcus Vance, MD [DEMO]",
+        "license_number": "MD-DERM-2026-882",
+        "specialization": "General Dermatology & Dermoscopy",
+        "clinic_name": "University Medical Skin Clinic",
+        "clinic_address": "Building B, University Health Plaza, Academic Center",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+    {
+        "email": "demo.elena@health.internal",
+        "full_name": "Dr. Elena Rostova, MD [DEMO]",
+        "license_number": "MD-DERM-2026-773",
+        "specialization": "Pediatric & Adolescent Dermatology",
+        "clinic_name": "St. Jude Dermatology Associates",
+        "clinic_address": "Suite 210, Harbor Health Center, Coastal District",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+]
+
+
 def seed_demo_doctor(db_engine=engine) -> None:
     """
-    Idempotent seeder for the default synthetic demo clinician (Dr. Sarah Mitchell, MD).
-    Ensures that for local presentation and review workflows, a verified active doctor profile
-    is available without weakening the production security rule that only active,
-    admin-verified clinicians appear in referral directories.
+    Idempotent seeder for synthetic demo clinicians.
+    Provisions clearly identified DEMO clinicians with varied specialties so that
+    the referral selection and clinician review workflows can be demonstrated realistically.
+    Ensures passwords are reset to Password123! and active/verified status is maintained.
     """
     try:
         from sqlalchemy.orm import Session
@@ -67,84 +98,68 @@ def seed_demo_doctor(db_engine=engine) -> None:
 
         session = Session(bind=db_engine)
         try:
-            demo_email = "demo.doctor@health.internal"
-            user = session.query(User).filter(User.email == demo_email).first()
-            if not user:
-                user = User(
-                    email=demo_email,
-                    hashed_password=hash_password("Password123!"),
-                    full_name="Dr. Sarah Mitchell, MD",
-                    role=UserRole.DOCTOR.value,
-                    is_active=True,
-                    is_verified=True,
-                )
-                session.add(user)
-                session.flush()
-
-                doctor_profile = DoctorProfile(
-                    user_id=user.id,
-                    license_number="MD-DERM-2026-991",
-                    specialization="Dermatology & Cutaneous Oncology",
-                    clinic_name="Metro Dermatology & Skin Surgery Center",
-                    clinic_address="Suite 400, Metro Health Pavilion, Medical District",
-                    is_verified_by_admin=True,
-                    verification_notes="Synthetic demo clinician verified for local presentation and testing.",
-                )
-                session.add(doctor_profile)
-                session.commit()
-            else:
-                updated = False
-                if user.role != UserRole.DOCTOR.value:
-                    user.role = UserRole.DOCTOR.value
-                    updated = True
-                if not user.is_active:
-                    user.is_active = True
-                    updated = True
-                if not user.is_verified:
-                    user.is_verified = True
-                    updated = True
-                if not user.full_name or "Mitchell" not in user.full_name:
-                    user.full_name = "Dr. Sarah Mitchell, MD"
-                    updated = True
-
-                doc_profile = session.query(DoctorProfile).filter(DoctorProfile.user_id == user.id).first()
-                if not doc_profile:
-                    doc_profile = DoctorProfile(
-                        user_id=user.id,
-                        license_number="MD-DERM-2026-991",
-                        specialization="Dermatology & Cutaneous Oncology",
-                        clinic_name="Metro Dermatology & Skin Surgery Center",
-                        clinic_address="Suite 400, Metro Health Pavilion, Medical District",
-                        is_verified_by_admin=True,
-                        verification_notes="Synthetic demo clinician verified for local presentation and testing.",
+            for spec in DEMO_CLINICIANS:
+                user = session.query(User).filter(User.email == spec["email"]).first()
+                if not user:
+                    user = User(
+                        email=spec["email"],
+                        hashed_password=hash_password("Password123!"),
+                        full_name=spec["full_name"],
+                        role=UserRole.DOCTOR.value,
+                        is_active=True,
+                        is_verified=True,
                     )
-                    session.add(doc_profile)
-                    updated = True
-                else:
-                    if not doc_profile.is_verified_by_admin:
-                        doc_profile.is_verified_by_admin = True
-                        updated = True
-                    if not doc_profile.license_number:
-                        doc_profile.license_number = "MD-DERM-2026-991"
-                        updated = True
-                    if not doc_profile.specialization:
-                        doc_profile.specialization = "Dermatology & Cutaneous Oncology"
-                        updated = True
-                    if not doc_profile.clinic_name:
-                        doc_profile.clinic_name = "Metro Dermatology & Skin Surgery Center"
-                        updated = True
-                    if not doc_profile.clinic_address:
-                        doc_profile.clinic_address = "Suite 400, Metro Health Pavilion, Medical District"
-                        updated = True
+                    session.add(user)
+                    session.flush()
 
-                if updated:
-                    session.commit()
+                    doctor_profile = DoctorProfile(
+                        user_id=user.id,
+                        license_number=spec["license_number"],
+                        specialization=spec["specialization"],
+                        clinic_name=spec["clinic_name"],
+                        clinic_address=spec["clinic_address"],
+                        is_verified_by_admin=True,
+                        verification_notes=spec["verification_notes"],
+                    )
+                    session.add(doctor_profile)
+                else:
+                    # Guarantee password and status are always valid for demo login
+                    user.hashed_password = hash_password("Password123!")
+                    user.role = UserRole.DOCTOR.value
+                    user.is_active = True
+                    user.is_verified = True
+                    user.full_name = spec["full_name"]
+
+                    doc_profile = session.query(DoctorProfile).filter(DoctorProfile.user_id == user.id).first()
+                    if not doc_profile:
+                        doc_profile = DoctorProfile(
+                            user_id=user.id,
+                            license_number=spec["license_number"],
+                            specialization=spec["specialization"],
+                            clinic_name=spec["clinic_name"],
+                            clinic_address=spec["clinic_address"],
+                            is_verified_by_admin=True,
+                            verification_notes=spec["verification_notes"],
+                        )
+                        session.add(doc_profile)
+                    else:
+                        doc_profile.is_verified_by_admin = True
+                        doc_profile.license_number = spec["license_number"]
+                        doc_profile.specialization = spec["specialization"]
+                        doc_profile.clinic_name = spec["clinic_name"]
+                        doc_profile.clinic_address = spec["clinic_address"]
+                        doc_profile.verification_notes = spec["verification_notes"]
+
+            session.commit()
         except Exception:
             session.rollback()
         finally:
             session.close()
     except Exception:
         pass
+
+
+seed_demo_doctors = seed_demo_doctor
 
 
 def get_db():

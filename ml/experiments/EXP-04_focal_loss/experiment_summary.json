@@ -1,0 +1,291 @@
+{
+  "exp_id": "EXP-04_focal_loss",
+  "description": "MobileNetV3-Small with Focal Loss (gamma=1.5, alpha=cw_tensor), baseline aug, lr=3e-4",
+  "arch": "mobilenet_v3_small",
+  "imbalance_strategy": "focal_loss",
+  "aug_strategy": "baseline",
+  "seed": 42,
+  "epochs_run": 14,
+  "best_epoch": 9,
+  "best_composite_score": 0.6278,
+  "best_val_metrics": {
+    "accuracy": 0.6299,
+    "balanced_accuracy": 0.6489,
+    "macro_precision": 0.5972,
+    "macro_recall": 0.6489,
+    "macro_f1": 0.6137,
+    "per_class": {
+      "BCC": {
+        "precision": 0.7938,
+        "recall": 0.5274,
+        "f1": 0.6337,
+        "support": 146
+      },
+      "SCC": {
+        "precision": 0.1667,
+        "recall": 0.2353,
+        "f1": 0.1951,
+        "support": 34
+      },
+      "ACK": {
+        "precision": 0.6891,
+        "recall": 0.8283,
+        "f1": 0.7523,
+        "support": 99
+      },
+      "SEK": {
+        "precision": 0.5526,
+        "recall": 0.7,
+        "f1": 0.6176,
+        "support": 30
+      },
+      "MEL": {
+        "precision": 0.7143,
+        "recall": 0.8333,
+        "f1": 0.7692,
+        "support": 6
+      },
+      "NEV": {
+        "precision": 0.6667,
+        "recall": 0.7692,
+        "f1": 0.7143,
+        "support": 39
+      }
+    },
+    "confusion_matrix": [
+      [
+        77,
+        31,
+        24,
+        5,
+        0,
+        9
+      ],
+      [
+        13,
+        8,
+        12,
+        0,
+        0,
+        1
+      ],
+      [
+        6,
+        7,
+        82,
+        4,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1,
+        21,
+        1,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        8,
+        1,
+        30
+      ]
+    ]
+  },
+  "total_duration_s": 790.3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1585,
+      "train_acc": 0.4032,
+      "val_loss": 0.09427,
+      "val_acc": 0.5593,
+      "val_balanced_acc": 0.609,
+      "val_macro_f1": 0.5697,
+      "composite_score": 0.5854,
+      "lr": 0.0003,
+      "elapsed_s": 57.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.10285,
+      "train_acc": 0.5499,
+      "val_loss": 0.08655,
+      "val_acc": 0.4689,
+      "val_balanced_acc": 0.6161,
+      "val_macro_f1": 0.5284,
+      "composite_score": 0.5635,
+      "lr": 0.00029675,
+      "elapsed_s": 55.4
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.08957,
+      "train_acc": 0.5749,
+      "val_loss": 0.08226,
+      "val_acc": 0.5254,
+      "val_balanced_acc": 0.6145,
+      "val_macro_f1": 0.5318,
+      "composite_score": 0.5649,
+      "lr": 0.00028716,
+      "elapsed_s": 55.7
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.07602,
+      "train_acc": 0.6261,
+      "val_loss": 0.09335,
+      "val_acc": 0.5791,
+      "val_balanced_acc": 0.5503,
+      "val_macro_f1": 0.5136,
+      "composite_score": 0.5283,
+      "lr": 0.00027164,
+      "elapsed_s": 55.2
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.07091,
+      "train_acc": 0.623,
+      "val_loss": 0.08803,
+      "val_acc": 0.6412,
+      "val_balanced_acc": 0.5954,
+      "val_macro_f1": 0.5865,
+      "composite_score": 0.5901,
+      "lr": 0.00025087,
+      "elapsed_s": 54.7
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.06277,
+      "train_acc": 0.6523,
+      "val_loss": 0.08617,
+      "val_acc": 0.6158,
+      "val_balanced_acc": 0.6214,
+      "val_macro_f1": 0.5698,
+      "composite_score": 0.5904,
+      "lr": 0.00022575,
+      "elapsed_s": 59.8
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.05598,
+      "train_acc": 0.6891,
+      "val_loss": 0.07885,
+      "val_acc": 0.5989,
+      "val_balanced_acc": 0.6629,
+      "val_macro_f1": 0.5985,
+      "composite_score": 0.6243,
+      "lr": 0.00019739,
+      "elapsed_s": 58.3
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.04725,
+      "train_acc": 0.7216,
+      "val_loss": 0.0992,
+      "val_acc": 0.6412,
+      "val_balanced_acc": 0.5888,
+      "val_macro_f1": 0.5528,
+      "composite_score": 0.5672,
+      "lr": 0.00016702,
+      "elapsed_s": 55.4
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.04695,
+      "train_acc": 0.7341,
+      "val_loss": 0.09059,
+      "val_acc": 0.6299,
+      "val_balanced_acc": 0.6489,
+      "val_macro_f1": 0.6137,
+      "composite_score": 0.6278,
+      "lr": 0.00013598,
+      "elapsed_s": 55.8
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0431,
+      "train_acc": 0.7591,
+      "val_loss": 0.0915,
+      "val_acc": 0.6384,
+      "val_balanced_acc": 0.6209,
+      "val_macro_f1": 0.589,
+      "composite_score": 0.6018,
+      "lr": 0.00010561,
+      "elapsed_s": 56.9
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.03764,
+      "train_acc": 0.7659,
+      "val_loss": 0.1059,
+      "val_acc": 0.6751,
+      "val_balanced_acc": 0.6099,
+      "val_macro_f1": 0.5709,
+      "composite_score": 0.5865,
+      "lr": 7.725e-05,
+      "elapsed_s": 56.7
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.04021,
+      "train_acc": 0.7722,
+      "val_loss": 0.09796,
+      "val_acc": 0.6469,
+      "val_balanced_acc": 0.6113,
+      "val_macro_f1": 0.568,
+      "composite_score": 0.5853,
+      "lr": 5.213e-05,
+      "elapsed_s": 56.4
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.03386,
+      "train_acc": 0.7915,
+      "val_loss": 0.10148,
+      "val_acc": 0.661,
+      "val_balanced_acc": 0.6149,
+      "val_macro_f1": 0.5828,
+      "composite_score": 0.5956,
+      "lr": 3.136e-05,
+      "elapsed_s": 56.0
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.0344,
+      "train_acc": 0.7896,
+      "val_loss": 0.10302,
+      "val_acc": 0.6751,
+      "val_balanced_acc": 0.6206,
+      "val_macro_f1": 0.5902,
+      "composite_score": 0.6024,
+      "lr": 1.584e-05,
+      "elapsed_s": 56.3
+    }
+  ],
+  "config": {
+    "exp_id": "EXP-04_focal_loss",
+    "description": "MobileNetV3-Small with Focal Loss (gamma=1.5, alpha=cw_tensor), baseline aug, lr=3e-4",
+    "arch": "mobilenet_v3_small",
+    "imbalance_strategy": "focal_loss",
+    "aug_strategy": "baseline",
+    "epochs": 15,
+    "patience": 5,
+    "batch_size": 16,
+    "lr": 0.0003,
+    "seed": 42,
+    "focal_gamma": 1.5
+  },
+  "completed_at": "2026-10-15T11:11:21.239256+00:00"
+}

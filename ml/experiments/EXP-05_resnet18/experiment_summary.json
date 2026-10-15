@@ -1,0 +1,303 @@
+{
+  "exp_id": "EXP-05_resnet18",
+  "description": "ResNet-18 ImageNet pretrained with weighted_loss_only, baseline aug, lr=3e-4",
+  "arch": "resnet18",
+  "imbalance_strategy": "weighted_loss_only",
+  "aug_strategy": "baseline",
+  "seed": 42,
+  "epochs_run": 15,
+  "best_epoch": 14,
+  "best_composite_score": 0.7447,
+  "best_val_metrics": {
+    "accuracy": 0.7486,
+    "balanced_accuracy": 0.7576,
+    "macro_precision": 0.7259,
+    "macro_recall": 0.7576,
+    "macro_f1": 0.7361,
+    "per_class": {
+      "BCC": {
+        "precision": 0.832,
+        "recall": 0.7123,
+        "f1": 0.7675,
+        "support": 146
+      },
+      "SCC": {
+        "precision": 0.375,
+        "recall": 0.2647,
+        "f1": 0.3103,
+        "support": 34
+      },
+      "ACK": {
+        "precision": 0.7565,
+        "recall": 0.8788,
+        "f1": 0.8131,
+        "support": 99
+      },
+      "SEK": {
+        "precision": 0.6571,
+        "recall": 0.7667,
+        "f1": 0.7077,
+        "support": 30
+      },
+      "MEL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "NEV": {
+        "precision": 0.7347,
+        "recall": 0.9231,
+        "f1": 0.8182,
+        "support": 39
+      }
+    },
+    "confusion_matrix": [
+      [
+        104,
+        9,
+        20,
+        5,
+        0,
+        8
+      ],
+      [
+        15,
+        9,
+        8,
+        2,
+        0,
+        0
+      ],
+      [
+        4,
+        5,
+        87,
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        0,
+        23,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        36
+      ]
+    ]
+  },
+  "total_duration_s": 1800.9,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.60055,
+      "train_acc": 0.4007,
+      "val_loss": 1.26326,
+      "val_acc": 0.3927,
+      "val_balanced_acc": 0.542,
+      "val_macro_f1": 0.4082,
+      "composite_score": 0.4617,
+      "lr": 0.0003,
+      "elapsed_s": 120.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.16167,
+      "train_acc": 0.5424,
+      "val_loss": 1.054,
+      "val_acc": 0.5904,
+      "val_balanced_acc": 0.545,
+      "val_macro_f1": 0.5127,
+      "composite_score": 0.5256,
+      "lr": 0.00029675,
+      "elapsed_s": 122.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0864,
+      "train_acc": 0.5849,
+      "val_loss": 1.04076,
+      "val_acc": 0.5508,
+      "val_balanced_acc": 0.6072,
+      "val_macro_f1": 0.5532,
+      "composite_score": 0.5748,
+      "lr": 0.00028716,
+      "elapsed_s": 121.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.95521,
+      "train_acc": 0.6248,
+      "val_loss": 0.93546,
+      "val_acc": 0.6667,
+      "val_balanced_acc": 0.6699,
+      "val_macro_f1": 0.6239,
+      "composite_score": 0.6423,
+      "lr": 0.00027164,
+      "elapsed_s": 120.4
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.84905,
+      "train_acc": 0.6348,
+      "val_loss": 1.28744,
+      "val_acc": 0.5395,
+      "val_balanced_acc": 0.4962,
+      "val_macro_f1": 0.4645,
+      "composite_score": 0.4772,
+      "lr": 0.00025087,
+      "elapsed_s": 121.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.75531,
+      "train_acc": 0.681,
+      "val_loss": 1.26626,
+      "val_acc": 0.596,
+      "val_balanced_acc": 0.5709,
+      "val_macro_f1": 0.5007,
+      "composite_score": 0.5288,
+      "lr": 0.00022575,
+      "elapsed_s": 123.6
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.75089,
+      "train_acc": 0.6973,
+      "val_loss": 0.98808,
+      "val_acc": 0.678,
+      "val_balanced_acc": 0.709,
+      "val_macro_f1": 0.6681,
+      "composite_score": 0.6845,
+      "lr": 0.00019739,
+      "elapsed_s": 120.9
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.67261,
+      "train_acc": 0.7203,
+      "val_loss": 1.0263,
+      "val_acc": 0.678,
+      "val_balanced_acc": 0.6985,
+      "val_macro_f1": 0.6202,
+      "composite_score": 0.6515,
+      "lr": 0.00016702,
+      "elapsed_s": 119.4
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.59191,
+      "train_acc": 0.7416,
+      "val_loss": 0.88181,
+      "val_acc": 0.7034,
+      "val_balanced_acc": 0.6992,
+      "val_macro_f1": 0.6342,
+      "composite_score": 0.6602,
+      "lr": 0.00013598,
+      "elapsed_s": 119.9
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.45203,
+      "train_acc": 0.799,
+      "val_loss": 1.0549,
+      "val_acc": 0.6977,
+      "val_balanced_acc": 0.7107,
+      "val_macro_f1": 0.6395,
+      "composite_score": 0.668,
+      "lr": 0.00010561,
+      "elapsed_s": 119.3
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.42105,
+      "train_acc": 0.8165,
+      "val_loss": 1.0786,
+      "val_acc": 0.7203,
+      "val_balanced_acc": 0.7288,
+      "val_macro_f1": 0.6801,
+      "composite_score": 0.6996,
+      "lr": 7.725e-05,
+      "elapsed_s": 119.7
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.38009,
+      "train_acc": 0.8277,
+      "val_loss": 1.03043,
+      "val_acc": 0.7232,
+      "val_balanced_acc": 0.7182,
+      "val_macro_f1": 0.7064,
+      "composite_score": 0.7111,
+      "lr": 5.213e-05,
+      "elapsed_s": 118.1
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.30597,
+      "train_acc": 0.8727,
+      "val_loss": 1.00925,
+      "val_acc": 0.7203,
+      "val_balanced_acc": 0.7448,
+      "val_macro_f1": 0.7132,
+      "composite_score": 0.7258,
+      "lr": 3.136e-05,
+      "elapsed_s": 118.4
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.28143,
+      "train_acc": 0.8627,
+      "val_loss": 1.05462,
+      "val_acc": 0.7486,
+      "val_balanced_acc": 0.7576,
+      "val_macro_f1": 0.7361,
+      "composite_score": 0.7447,
+      "lr": 1.584e-05,
+      "elapsed_s": 118.7
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.27156,
+      "train_acc": 0.872,
+      "val_loss": 1.1183,
+      "val_acc": 0.7288,
+      "val_balanced_acc": 0.7345,
+      "val_macro_f1": 0.7144,
+      "composite_score": 0.7224,
+      "lr": 6.25e-06,
+      "elapsed_s": 118.1
+    }
+  ],
+  "config": {
+    "exp_id": "EXP-05_resnet18",
+    "description": "ResNet-18 ImageNet pretrained with weighted_loss_only, baseline aug, lr=3e-4",
+    "arch": "resnet18",
+    "imbalance_strategy": "weighted_loss_only",
+    "aug_strategy": "baseline",
+    "epochs": 15,
+    "patience": 5,
+    "batch_size": 16,
+    "lr": 0.0003,
+    "seed": 42,
+    "focal_gamma": 1.5
+  },
+  "completed_at": "2026-10-15T18:17:45.573023+00:00"
+}

@@ -60,35 +60,60 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
     }
   };
 
-  const handleQuickDemoDoctor = async () => {
+  const DEMO_CLINICIANS = [
+    {
+      email: 'demo.doctor@health.internal',
+      full_name: 'Dr. Sarah Mitchell, MD [DEMO]',
+      license_number: 'MD-DERM-2026-991',
+      specialization: 'Dermatology & Cutaneous Oncology',
+      clinic_name: 'Metro Dermatology & Skin Surgery Center'
+    },
+    {
+      email: 'demo.marcus@health.internal',
+      full_name: 'Dr. Marcus Vance, MD [DEMO]',
+      license_number: 'MD-DERM-2026-882',
+      specialization: 'General Dermatology & Dermoscopy',
+      clinic_name: 'University Medical Skin Clinic'
+    },
+    {
+      email: 'demo.elena@health.internal',
+      full_name: 'Dr. Elena Rostova, MD [DEMO]',
+      license_number: 'MD-DERM-2026-773',
+      specialization: 'Pediatric & Adolescent Dermatology',
+      clinic_name: 'St. Jude Dermatology Associates'
+    }
+  ];
+
+  const handleQuickDemoDoctor = async (targetEmail = 'demo.doctor@health.internal') => {
     setLoading(true);
     setError(null);
     try {
       let loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+        body: JSON.stringify({ email: targetEmail, password: 'Password123!' })
       });
 
       if (!loginRes.ok) {
+        const docSpec = DEMO_CLINICIANS.find(d => d.email === targetEmail) || DEMO_CLINICIANS[0];
         await fetch(apiUrl('/api/v1/auth/register'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: 'demo.doctor@health.internal',
+            email: docSpec.email,
             password: 'Password123!',
-            full_name: 'Dr. Sarah Mitchell, MD',
+            full_name: docSpec.full_name,
             role: 'DOCTOR',
-            license_number: 'MD-DERM-2026-991',
-            specialization: 'Dermatology & Cutaneous Oncology',
-            clinic_name: 'Metro Dermatology & Skin Surgery Center'
+            license_number: docSpec.license_number,
+            specialization: docSpec.specialization,
+            clinic_name: docSpec.clinic_name
           })
         });
 
         loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+          body: JSON.stringify({ email: targetEmail, password: 'Password123!' })
         });
       }
 
@@ -97,7 +122,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
         onAuthSuccess(data);
         onClose();
       } else {
-        const err = await loginRes.json();
+        const err = await loginRes.json().catch(() => ({}));
         setError(err.detail || 'Demo clinician login failed.');
       }
     } catch (err) {
@@ -229,31 +254,38 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, defaultRole 
             <span>Instant Demo Patient Login</span>
           </button>
 
-          <button
-            onClick={handleQuickDemoDoctor}
-            disabled={loading}
-            type="button"
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              padding: '0.65rem 1rem',
-              borderRadius: 'var(--radius-md)',
-              background: '#f0fdfa',
-              border: '1px solid #99f6e4',
-              color: '#0d9488',
-              fontWeight: 600,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.04)'
-            }}
-          >
-            <Stethoscope size={15} />
-            <span>Instant Demo Clinician Login (Dr. Mitchell)</span>
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>Instant Demo Clinician Login:</span>
+              <span style={{ fontSize: '0.68rem', color: '#0d9488' }}>Pass: Password123!</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem' }}>
+              {DEMO_CLINICIANS.map((doc) => (
+                <button
+                  key={doc.email}
+                  onClick={() => handleQuickDemoDoctor(doc.email)}
+                  disabled={loading}
+                  type="button"
+                  style={{
+                    padding: '0.55rem 0.25rem',
+                    borderRadius: 'var(--radius-sm)',
+                    background: '#f0fdfa',
+                    border: '1px solid #99f6e4',
+                    color: '#0d9488',
+                    fontWeight: 600,
+                    fontSize: '0.75rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    textAlign: 'center'
+                  }}
+                  title={`${doc.full_name} (${doc.specialization})`}
+                >
+                  <Stethoscope size={12} style={{ display: 'inline', marginRight: '3px' }} />
+                  {doc.full_name.split(',')[0].replace('Dr. ', '')}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div style={{

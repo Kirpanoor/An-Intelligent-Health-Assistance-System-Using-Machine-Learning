@@ -1,0 +1,279 @@
+{
+  "exp_id": "EXP-02_weighted_sampler_only",
+  "description": "MobileNetV3-Small with WeightedRandomSampler only (unweighted loss), baseline aug, lr=3e-4",
+  "arch": "mobilenet_v3_small",
+  "imbalance_strategy": "weighted_sampler_only",
+  "aug_strategy": "baseline",
+  "seed": 42,
+  "epochs_run": 13,
+  "best_epoch": 8,
+  "best_composite_score": 0.6406,
+  "best_val_metrics": {
+    "accuracy": 0.6893,
+    "balanced_accuracy": 0.653,
+    "macro_precision": 0.6192,
+    "macro_recall": 0.653,
+    "macro_f1": 0.6323,
+    "per_class": {
+      "BCC": {
+        "precision": 0.7609,
+        "recall": 0.7192,
+        "f1": 0.7394,
+        "support": 146
+      },
+      "SCC": {
+        "precision": 0.25,
+        "recall": 0.2059,
+        "f1": 0.2258,
+        "support": 34
+      },
+      "ACK": {
+        "precision": 0.7117,
+        "recall": 0.798,
+        "f1": 0.7524,
+        "support": 99
+      },
+      "SEK": {
+        "precision": 0.6296,
+        "recall": 0.5667,
+        "f1": 0.5965,
+        "support": 30
+      },
+      "MEL": {
+        "precision": 0.625,
+        "recall": 0.8333,
+        "f1": 0.7143,
+        "support": 6
+      },
+      "NEV": {
+        "precision": 0.7381,
+        "recall": 0.7949,
+        "f1": 0.7654,
+        "support": 39
+      }
+    },
+    "confusion_matrix": [
+      [
+        105,
+        12,
+        22,
+        2,
+        0,
+        5
+      ],
+      [
+        19,
+        7,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        7,
+        79,
+        2,
+        0,
+        3
+      ],
+      [
+        4,
+        2,
+        1,
+        17,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        5,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        5,
+        0,
+        31
+      ]
+    ]
+  },
+  "total_duration_s": 826.3,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.33102,
+      "train_acc": 0.4582,
+      "val_loss": 1.13896,
+      "val_acc": 0.5593,
+      "val_balanced_acc": 0.5938,
+      "val_macro_f1": 0.4779,
+      "composite_score": 0.5243,
+      "lr": 0.0003,
+      "elapsed_s": 56.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.89586,
+      "train_acc": 0.6305,
+      "val_loss": 1.1186,
+      "val_acc": 0.5734,
+      "val_balanced_acc": 0.5554,
+      "val_macro_f1": 0.5287,
+      "composite_score": 0.5394,
+      "lr": 0.00029675,
+      "elapsed_s": 63.3
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.81015,
+      "train_acc": 0.6792,
+      "val_loss": 0.92922,
+      "val_acc": 0.6073,
+      "val_balanced_acc": 0.6136,
+      "val_macro_f1": 0.5713,
+      "composite_score": 0.5882,
+      "lr": 0.00028716,
+      "elapsed_s": 61.8
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.68588,
+      "train_acc": 0.7316,
+      "val_loss": 0.91916,
+      "val_acc": 0.6582,
+      "val_balanced_acc": 0.6766,
+      "val_macro_f1": 0.6061,
+      "composite_score": 0.6343,
+      "lr": 0.00027164,
+      "elapsed_s": 61.7
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.58701,
+      "train_acc": 0.7784,
+      "val_loss": 1.05732,
+      "val_acc": 0.6073,
+      "val_balanced_acc": 0.6053,
+      "val_macro_f1": 0.5821,
+      "composite_score": 0.5914,
+      "lr": 0.00025087,
+      "elapsed_s": 63.6
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.525,
+      "train_acc": 0.7978,
+      "val_loss": 0.85776,
+      "val_acc": 0.6554,
+      "val_balanced_acc": 0.5798,
+      "val_macro_f1": 0.5804,
+      "composite_score": 0.5802,
+      "lr": 0.00022575,
+      "elapsed_s": 60.3
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.50313,
+      "train_acc": 0.8059,
+      "val_loss": 0.98244,
+      "val_acc": 0.6384,
+      "val_balanced_acc": 0.6218,
+      "val_macro_f1": 0.5918,
+      "composite_score": 0.6038,
+      "lr": 0.00019739,
+      "elapsed_s": 59.6
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.42218,
+      "train_acc": 0.8402,
+      "val_loss": 0.89601,
+      "val_acc": 0.6893,
+      "val_balanced_acc": 0.653,
+      "val_macro_f1": 0.6323,
+      "composite_score": 0.6406,
+      "lr": 0.00016702,
+      "elapsed_s": 63.9
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.40628,
+      "train_acc": 0.8533,
+      "val_loss": 0.86532,
+      "val_acc": 0.6864,
+      "val_balanced_acc": 0.6028,
+      "val_macro_f1": 0.6006,
+      "composite_score": 0.6015,
+      "lr": 0.00013598,
+      "elapsed_s": 67.5
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.3739,
+      "train_acc": 0.8652,
+      "val_loss": 0.9051,
+      "val_acc": 0.7006,
+      "val_balanced_acc": 0.5815,
+      "val_macro_f1": 0.5821,
+      "composite_score": 0.5819,
+      "lr": 0.00010561,
+      "elapsed_s": 62.2
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.35056,
+      "train_acc": 0.8689,
+      "val_loss": 0.92402,
+      "val_acc": 0.6864,
+      "val_balanced_acc": 0.5831,
+      "val_macro_f1": 0.5841,
+      "composite_score": 0.5837,
+      "lr": 7.725e-05,
+      "elapsed_s": 62.1
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.31471,
+      "train_acc": 0.8901,
+      "val_loss": 0.93883,
+      "val_acc": 0.6977,
+      "val_balanced_acc": 0.6051,
+      "val_macro_f1": 0.5946,
+      "composite_score": 0.5988,
+      "lr": 5.213e-05,
+      "elapsed_s": 69.8
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.29127,
+      "train_acc": 0.8926,
+      "val_loss": 0.91385,
+      "val_acc": 0.6921,
+      "val_balanced_acc": 0.6027,
+      "val_macro_f1": 0.6032,
+      "composite_score": 0.603,
+      "lr": 3.136e-05,
+      "elapsed_s": 73.5
+    }
+  ],
+  "config": {
+    "exp_id": "EXP-02_weighted_sampler_only",
+    "description": "MobileNetV3-Small with WeightedRandomSampler only (unweighted loss), baseline aug, lr=3e-4",
+    "arch": "mobilenet_v3_small",
+    "imbalance_strategy": "weighted_sampler_only",
+    "aug_strategy": "baseline",
+    "epochs": 15,
+    "patience": 5,
+    "batch_size": 16,
+    "lr": 0.0003,
+    "seed": 42,
+    "focal_gamma": 1.5
+  },
+  "completed_at": "2026-10-15T10:31:29.225078+00:00"
+}

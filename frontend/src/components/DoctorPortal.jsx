@@ -26,6 +26,33 @@ import {
 import DoctorReviewDetailModal from './DoctorReviewDetailModal.jsx';
 import { apiUrl } from '../apiConfig.js';
 
+const DEMO_CLINICIANS = [
+  {
+    email: 'demo.doctor@health.internal',
+    full_name: 'Dr. Sarah Mitchell, MD [DEMO]',
+    license_number: 'MD-DERM-2026-991',
+    specialization: 'Dermatology & Cutaneous Oncology',
+    clinic_name: 'Metro Dermatology & Skin Surgery Center',
+    tag: 'Cutaneous Oncology'
+  },
+  {
+    email: 'demo.marcus@health.internal',
+    full_name: 'Dr. Marcus Vance, MD [DEMO]',
+    license_number: 'MD-DERM-2026-882',
+    specialization: 'General Dermatology & Dermoscopy',
+    clinic_name: 'University Medical Skin Clinic',
+    tag: 'Dermoscopy'
+  },
+  {
+    email: 'demo.elena@health.internal',
+    full_name: 'Dr. Elena Rostova, MD [DEMO]',
+    license_number: 'MD-DERM-2026-773',
+    specialization: 'Pediatric & Adolescent Dermatology',
+    clinic_name: 'St. Jude Dermatology Associates',
+    tag: 'Pediatric Lead'
+  }
+];
+
 export default function DoctorPortal({
   currentUser,
   authToken,
@@ -39,7 +66,7 @@ export default function DoctorPortal({
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRequestId, setSelectedRequestId] = useState(null);
-  const [isDemoLoggingIn, setIsDemoLoggingIn] = useState(false);
+  const [loggingInEmail, setLoggingInEmail] = useState(null);
 
   const isDoctor = currentUser?.role === 'DOCTOR';
 
@@ -80,38 +107,39 @@ export default function DoctorPortal({
     fetchDoctorReviews();
   }, [authToken, isDoctor]);
 
-  // Quick Demo Doctor Login Handler
-  const handleQuickDemoDoctor = async () => {
-    setIsDemoLoggingIn(true);
+  // Quick Demo Doctor Login Handler supporting all 3 verified demo clinicians
+  const handleQuickDemoDoctor = async (targetEmail = 'demo.doctor@health.internal') => {
+    setLoggingInEmail(targetEmail);
     setError(null);
     try {
       // 1. Try to login demo doctor
       let loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+        body: JSON.stringify({ email: targetEmail, password: 'Password123!' })
       });
 
       if (!loginRes.ok) {
-        // 2. Register demo doctor if not present
+        // 2. Register demo doctor if not present (safety fallback for fresh DB)
+        const targetSpec = DEMO_CLINICIANS.find(c => c.email === targetEmail) || DEMO_CLINICIANS[0];
         await fetch(apiUrl('/api/v1/auth/register'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: 'demo.doctor@health.internal',
+            email: targetSpec.email,
             password: 'Password123!',
-            full_name: 'Dr. Sarah Mitchell, MD',
+            full_name: targetSpec.full_name,
             role: 'DOCTOR',
-            license_number: 'MD-DERM-2026-991',
-            specialization: 'Dermatology & Cutaneous Oncology',
-            clinic_name: 'Metro Dermatology & Skin Surgery Center'
+            license_number: targetSpec.license_number,
+            specialization: targetSpec.specialization,
+            clinic_name: targetSpec.clinic_name
           })
         });
 
         loginRes = await fetch(apiUrl('/api/v1/auth/login'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'demo.doctor@health.internal', password: 'Password123!' })
+          body: JSON.stringify({ email: targetEmail, password: 'Password123!' })
         });
       }
 
@@ -121,13 +149,13 @@ export default function DoctorPortal({
           onDoctorAuthSuccess(tokenData);
         }
       } else {
-        const err = await loginRes.json();
-        setError(err.detail || 'Demo doctor login failed.');
+        const err = await loginRes.json().catch(() => ({}));
+        setError(err.detail || 'Demo clinician login failed.');
       }
     } catch (err) {
-      setError(err.message || 'Network error during demo doctor login.');
+      setError(err.message || 'Network error during clinician login.');
     } finally {
-      setIsDemoLoggingIn(false);
+      setLoggingInEmail(null);
     }
   };
 
@@ -216,10 +244,10 @@ export default function DoctorPortal({
         <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-main)' }}>
           Doctor & Clinician Portal
         </h2>
-        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', maxWidth: '540px', margin: '0 auto 1.75rem auto', lineHeight: 1.6 }}>
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', maxWidth: '580px', margin: '0 auto 1.5rem auto', lineHeight: 1.6 }}>
           {currentUser && currentUser.role === 'PATIENT'
-            ? `You are currently authenticated as a Patient (${currentUser.full_name}). The Doctor Review Queue is restricted to verified clinician accounts.`
-            : 'Access to the Clinical Review Queue requires authenticated healthcare provider credentials.'}
+            ? `You are currently authenticated as Patient "${currentUser.full_name}". The clinical review queue and on-demand Grad-CAM explanations are restricted to verified doctors. You can instantly switch to any demo clinician account below.`
+            : 'Access to the Clinical Review Queue requires verified healthcare provider credentials. Select a demo clinician below for presentation testing.'}
         </p>
 
         {error && (
@@ -230,61 +258,121 @@ export default function DoctorPortal({
             padding: '0.75rem 1rem',
             color: '#be123c',
             fontSize: '0.85rem',
-            maxWidth: '500px',
+            maxWidth: '540px',
             margin: '0 auto 1.5rem auto'
           }}>
             {error}
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <button
-            onClick={handleQuickDemoDoctor}
-            disabled={isDemoLoggingIn}
-            className="btn btn-primary"
-            style={{ padding: '0.85rem 1.75rem', fontSize: '0.95rem' }}
-            type="button"
-          >
-            {isDemoLoggingIn ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Signing in as Verified Clinician...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles size={18} />
-                <span>One-Click Clinician Demo Login</span>
-              </>
-            )}
-          </button>
+        {/* 3 Seeded Demo Clinician Cards */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: '1rem',
+          maxWidth: '880px',
+          margin: '0 auto 1.5rem auto',
+          textAlign: 'left'
+        }}>
+          {DEMO_CLINICIANS.map((doc) => {
+            const isLoggingInThis = loggingInEmail === doc.email;
+            return (
+              <div
+                key={doc.email}
+                style={{
+                  background: '#f8fafc',
+                  border: '1.5px solid #bae6fd',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '1.25rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
+                    <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>{doc.full_name}</strong>
+                    <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>{doc.tag}</span>
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 600, marginBottom: '0.25rem' }}>
+                    {doc.specialization}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                    {doc.clinic_name}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', wordBreak: 'break-all' }}>
+                    {doc.email}
+                  </div>
+                </div>
 
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemoDoctor(doc.email)}
+                  disabled={!!loggingInEmail}
+                  className="btn btn-primary"
+                  style={{ width: '100%', marginTop: '1rem', padding: '0.6rem', fontSize: '0.825rem' }}
+                >
+                  {isLoggingInThis ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Signing in...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} /> Sign In as {doc.full_name.split(',')[0]}
+                    </>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Credentials Box and Manual Sign-in */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '1rem',
+          flexWrap: 'wrap',
+          marginBottom: '1.5rem'
+        }}>
+          <div style={{
+            background: '#f0fdf4',
+            border: '1px solid #bbf7d0',
+            borderRadius: 'var(--radius-sm)',
+            padding: '0.5rem 0.85rem',
+            fontSize: '0.8rem',
+            color: '#166534'
+          }}>
+            Demo Clinician Password for all accounts: <strong>Password123!</strong>
+          </div>
           <button
             onClick={onOpenAuthModal}
             className="btn btn-secondary"
-            style={{ padding: '0.85rem 1.5rem' }}
+            style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
             type="button"
           >
-            <LogIn size={16} /> Sign In with Credentials
+            <LogIn size={15} /> Sign In with Custom Account
           </button>
         </div>
 
         <div style={{
-          marginTop: '2rem',
-          padding: '1rem',
+          padding: '0.9rem',
           background: '#f8fafc',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-glass)',
-          maxWidth: '560px',
-          margin: '2rem auto 0 auto',
+          maxWidth: '640px',
+          margin: '0 auto',
           fontSize: '0.78rem',
           color: 'var(--text-dim)',
           textAlign: 'left'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0284c7', fontWeight: 600, marginBottom: '0.3rem' }}>
             <Lock size={14} />
-            <span>Clinical Data Privacy & Isolation Policy</span>
+            <span>Clinical Data Privacy & Patient Isolation Policy</span>
           </div>
-          Doctors can strictly access assessments explicitly shared with their clinical profile by consenting patients. Unshared patient records remain completely isolated.
+          Doctors can only access assessments explicitly shared with their clinical profile by consenting patients. Unshared patient records remain completely isolated and inaccessible.
         </div>
       </div>
     );
@@ -330,7 +418,31 @@ export default function DoctorPortal({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#fff', border: '1px solid #bae6fd', borderRadius: 'var(--radius-sm)', padding: '0.25rem 0.5rem' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Switch Clinician:</span>
+              <select
+                value={currentUser?.email || ''}
+                onChange={(e) => handleQuickDemoDoctor(e.target.value)}
+                disabled={!!loggingInEmail}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: '#0284c7',
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                {DEMO_CLINICIANS.map((d) => (
+                  <option key={d.email} value={d.email}>
+                    {d.full_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               onClick={fetchDoctorReviews}
               className="btn btn-secondary"

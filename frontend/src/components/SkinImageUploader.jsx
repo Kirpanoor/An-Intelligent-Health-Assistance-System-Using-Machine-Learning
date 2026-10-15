@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Camera, 
   Upload, 
@@ -23,12 +23,45 @@ export default function SkinImageUploader({
   setQualityChecks
 }) {
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [isCameraStarting, setIsCameraStarting] = useState(false);
   const [cameraError, setCameraError] = useState(null);
+  const [availableCameras, setAvailableCameras] = useState([]);
+  const [selectedCameraId, setSelectedCameraId] = useState('');
   const [isCheckingQuality, setIsCheckingQuality] = useState(false);
   const [activePreviewIndex, setActivePreviewIndex] = useState(0);
 
   const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  // Attach stream to video element when camera becomes active
+  useEffect(() => {
+    if (isCameraActive && videoRef.current && streamRef.current) {
+      const video = videoRef.current;
+      video.srcObject = streamRef.current;
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((err) => {
+          console.warn('Video autoPlay prevented or pending user interaction:', err);
+        });
+      }
+    }
+  }, [isCameraActive]);
+
+  // Clean unmount: release camera stream tracks
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch (e) {}
+        });
+        streamRef.current = null;
+      }
+    };
+  }, []);
 
   // Optical pre-check API call
   const runPrecheck = async (file, index) => {
@@ -135,25 +168,109 @@ export default function SkinImageUploader({
     }
   };
 
-  // Start Camera
-  const startCamera = async () => {
+  // Start Camera with progressive constraints and robust macOS / iOS fallback
+  const startCamera = async (deviceId = null) => {
     setCameraError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        setIsCameraActive(true);
-      }
-    } catch (err) {
-      setCameraError('Camera access not permitted by browser or device unavailable. Please use file upload.');
+    setIsCameraStarting(true);
+
+    // 1. Verify Secure Context (HTTPS or localhost)
+    if (
+      typeof window !== 'undefined' &&
+      !window.isSecureContext &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
+      setCameraError('Camera access requires a secure HTTPS connection. Please select your photo from files below.');
+      setIsCameraStarting(false);
+      return;
     }
+
+    // 2. Verify mediaDevices API support
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setCameraError('Camera API is not supported in this browser. Please select your photo using the file upload option below.');
+      setIsCameraStarting(false);
+      return;
+    }
+
+    // Stop any existing stream before starting a new one
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => {
+        try { t.stop(); } catch (e) {}
+      });
+      streamRef.current = null;
+    }
+
+    // 3. Request camera stream with progressive fallback for macOS Safari / Chrome
+    let stream = null;
+    try {
+      const videoConstraints = deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } };
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false
+      });
+    } catch (primaryErr) {
+      console.warn('Primary camera constraint failed, attempting basic video fallback for desktop/Mac:', primaryErr);
+      try {
+        // Fallback constraint: works on MacBooks (which lack an 'environment' rear camera)
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      } catch (fallbackErr) {
+        const err = fallbackErr || primaryErr;
+        console.error('Camera access failed completely:', err);
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          setCameraError('Camera permission was blocked or denied. Please grant camera permission in your browser address bar/system settings, or select a photo from files.');
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          setCameraError('No camera hardware was detected on your computer. Please upload an image from your files.');
+        } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+          setCameraError('Your camera is currently in use by another application (e.g. FaceTime, Zoom, or another browser tab). Please close other apps or upload a photo.');
+        } else if (err.name === 'OverconstrainedError') {
+          setCameraError('The requested camera settings are not supported by your hardware. Please upload an image file.');
+        } else {
+          setCameraError(`Unable to start camera (${err.message || err.name}). Please use the file upload option below.`);
+        }
+        setIsCameraStarting(false);
+        return;
+      }
+    }
+
+    if (stream) {
+      streamRef.current = stream;
+      setIsCameraActive(true);
+
+      // Enumerate available video inputs if supported
+      try {
+        if (navigator.mediaDevices.enumerateDevices) {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoDevs = devices.filter((d) => d.kind === 'videoinput');
+          setAvailableCameras(videoDevs);
+          if (!selectedCameraId && videoDevs.length > 0) {
+            const activeTrack = stream.getVideoTracks()[0];
+            const settings = activeTrack?.getSettings?.();
+            if (settings?.deviceId) {
+              setSelectedCameraId(settings.deviceId);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Could not enumerate video devices:', e);
+      }
+    }
+    setIsCameraStarting(false);
   };
 
-  // Capture Snapshot
+  const handleSwitchCamera = (newDeviceId) => {
+    setSelectedCameraId(newDeviceId);
+    startCamera(newDeviceId);
+  };
+
+  // Capture Snapshot from video stream
   const captureSnapshot = () => {
-    if (videoRef.current) {
+    if (videoRef.current && streamRef.current) {
       const video = videoRef.current;
       const canvas = document.createElement('canvas');
       canvas.width = video.videoWidth || 640;
@@ -180,10 +297,15 @@ export default function SkinImageUploader({
     }
   };
 
+  // Stop camera tracks cleanly
   const stopCamera = () => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const tracks = videoRef.current.srcObject.getTracks();
-      tracks.forEach(track => track.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => {
+        try { track.stop(); } catch (e) {}
+      });
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
     setIsCameraActive(false);
@@ -219,8 +341,46 @@ export default function SkinImageUploader({
             ref={videoRef}
             autoPlay
             playsInline
+            muted
             style={{ width: '100%', height: '280px', objectFit: 'cover' }}
           />
+
+          {availableCameras.length > 1 && (
+            <div style={{
+              position: 'absolute',
+              top: '0.75rem',
+              left: '0.75rem',
+              background: 'rgba(0,0,0,0.65)',
+              backdropFilter: 'blur(4px)',
+              borderRadius: '6px',
+              padding: '0.25rem 0.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              zIndex: 10
+            }}>
+              <Camera size={14} color="#fff" />
+              <select
+                value={selectedCameraId}
+                onChange={(e) => handleSwitchCamera(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  color: '#fff',
+                  border: 'none',
+                  fontSize: '0.75rem',
+                  outline: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                {availableCameras.map((dev, idx) => (
+                  <option key={dev.deviceId || idx} value={dev.deviceId} style={{ color: '#000' }}>
+                    {dev.label || `Camera ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div style={{
             position: 'absolute',
             bottom: '1rem',
@@ -467,30 +627,49 @@ export default function SkinImageUploader({
             marginTop: '1rem'
           }}>
             <button
-              onClick={startCamera}
+              onClick={() => startCamera()}
+              disabled={isCameraStarting}
               className="btn btn-secondary"
               style={{ width: '100%', fontSize: '0.875rem' }}
               type="button"
             >
-              <Camera size={16} /> Open Device Camera
+              {isCameraStarting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" /> Opening Camera...
+                </>
+              ) : (
+                <>
+                  <Camera size={16} /> Open Device Camera
+                </>
+              )}
             </button>
           </div>
 
           {cameraError && (
             <div style={{
               marginTop: '0.75rem',
-              padding: '0.6rem 0.85rem',
+              padding: '0.75rem 0.85rem',
               borderRadius: 'var(--radius-sm)',
               background: '#fffbeb',
               border: '1px solid #fde68a',
               fontSize: '0.8rem',
               color: '#92400e',
               display: 'flex',
-              alignItems: 'center',
+              flexDirection: 'column',
               gap: '0.5rem'
             }}>
-              <AlertCircle size={15} />
-              <span>{cameraError}</span>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>{cameraError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                className="btn btn-secondary"
+                style={{ alignSelf: 'flex-start', padding: '0.35rem 0.75rem', fontSize: '0.75rem', background: '#fff' }}
+              >
+                <Upload size={13} /> Select Photo from Files
+              </button>
             </div>
           )}
         </div>
