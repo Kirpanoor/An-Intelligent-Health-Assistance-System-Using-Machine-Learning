@@ -64,9 +64,27 @@ DEMO_CLINICIANS = [
         "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
     },
     {
+        "email": "sarah.mitchell@health.internal",
+        "full_name": "Dr. Sarah Mitchell, MD [DEMO]",
+        "license_number": "MD-DERM-2026-991-A",
+        "specialization": "Dermatology & Cutaneous Oncology",
+        "clinic_name": "Metro Dermatology & Skin Surgery Center",
+        "clinic_address": "Suite 400, Metro Health Pavilion, Medical District",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+    {
         "email": "demo.marcus@health.internal",
         "full_name": "Dr. Marcus Vance, MD [DEMO]",
         "license_number": "MD-DERM-2026-882",
+        "specialization": "General Dermatology & Dermoscopy",
+        "clinic_name": "University Medical Skin Clinic",
+        "clinic_address": "Building B, University Health Plaza, Academic Center",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+    {
+        "email": "marcus.vance@health.internal",
+        "full_name": "Dr. Marcus Vance, MD [DEMO]",
+        "license_number": "MD-DERM-2026-882-A",
         "specialization": "General Dermatology & Dermoscopy",
         "clinic_name": "University Medical Skin Clinic",
         "clinic_address": "Building B, University Health Plaza, Academic Center",
@@ -81,23 +99,45 @@ DEMO_CLINICIANS = [
         "clinic_address": "Suite 210, Harbor Health Center, Coastal District",
         "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
     },
+    {
+        "email": "elena.rostova@health.internal",
+        "full_name": "Dr. Elena Rostova, MD [DEMO]",
+        "license_number": "MD-DERM-2026-773-A",
+        "specialization": "Pediatric & Adolescent Dermatology",
+        "clinic_name": "St. Jude Dermatology Associates",
+        "clinic_address": "Suite 210, Harbor Health Center, Coastal District",
+        "verification_notes": "[DEMO ACCOUNT] Synthetic demo clinician verified for presentation and testing.",
+    },
+]
+
+DEMO_PATIENTS = [
+    {
+        "email": "demo.patient@health.internal",
+        "full_name": "Alex Mercer [DEMO PATIENT]",
+    },
+    {
+        "email": "patient@health.internal",
+        "full_name": "Alex Mercer [DEMO PATIENT]",
+    },
 ]
 
 
 def seed_demo_doctor(db_engine=engine) -> None:
     """
-    Idempotent seeder for synthetic demo clinicians.
-    Provisions clearly identified DEMO clinicians with varied specialties so that
-    the referral selection and clinician review workflows can be demonstrated realistically.
+    Idempotent seeder for synthetic demo clinicians and patients.
+    Provisions clearly identified DEMO clinicians and patients so that
+    referral selection, patient assessment, and clinician review workflows
+    can be demonstrated realistically across all seeded credentials.
     Ensures passwords are reset to Password123! and active/verified status is maintained.
     """
     try:
         from sqlalchemy.orm import Session
-        from app.models.user import User, DoctorProfile, UserRole
+        from app.models.user import User, DoctorProfile, PatientProfile, UserRole
         from app.core.security import hash_password
 
         session = Session(bind=db_engine)
         try:
+            # Seed Clinicians
             for spec in DEMO_CLINICIANS:
                 user = session.query(User).filter(User.email == spec["email"]).first()
                 if not user:
@@ -123,7 +163,6 @@ def seed_demo_doctor(db_engine=engine) -> None:
                     )
                     session.add(doctor_profile)
                 else:
-                    # Guarantee password and status are always valid for demo login
                     user.hashed_password = hash_password("Password123!")
                     user.role = UserRole.DOCTOR.value
                     user.is_active = True
@@ -149,6 +188,45 @@ def seed_demo_doctor(db_engine=engine) -> None:
                         doc_profile.clinic_name = spec["clinic_name"]
                         doc_profile.clinic_address = spec["clinic_address"]
                         doc_profile.verification_notes = spec["verification_notes"]
+
+            # Seed Patients
+            for p_spec in DEMO_PATIENTS:
+                user = session.query(User).filter(User.email == p_spec["email"]).first()
+                if not user:
+                    user = User(
+                        email=p_spec["email"],
+                        hashed_password=hash_password("Password123!"),
+                        full_name=p_spec["full_name"],
+                        role=UserRole.PATIENT.value,
+                        is_active=True,
+                        is_verified=True,
+                    )
+                    session.add(user)
+                    session.flush()
+
+                    patient_profile = PatientProfile(
+                        user_id=user.id,
+                        blood_group="O+",
+                        allergies="None reported",
+                        chronic_conditions="None",
+                    )
+                    session.add(patient_profile)
+                else:
+                    user.hashed_password = hash_password("Password123!")
+                    user.role = UserRole.PATIENT.value
+                    user.is_active = True
+                    user.is_verified = True
+                    user.full_name = p_spec["full_name"]
+
+                    patient_profile = session.query(PatientProfile).filter(PatientProfile.user_id == user.id).first()
+                    if not patient_profile:
+                        patient_profile = PatientProfile(
+                            user_id=user.id,
+                            blood_group="O+",
+                            allergies="None reported",
+                            chronic_conditions="None",
+                        )
+                        session.add(patient_profile)
 
             session.commit()
         except Exception:
