@@ -290,6 +290,17 @@ export default function SymptomQuestionnaire({
               </ul>
             </div>
           )}
+
+          <p style={{
+            fontSize: '0.75rem',
+            color: 'var(--text-muted)',
+            textAlign: 'center',
+            marginTop: '0.85rem',
+            marginBottom: '0.25rem',
+            lineHeight: 1.45
+          }}>
+            <strong>Medical Notice:</strong> This AI-assisted check provides educational screening and safety guidance only. It is not a clinical diagnosis. Always consult a doctor for health concerns.
+          </p>
         </div>
       </form>
     </div>

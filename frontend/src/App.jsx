@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar.jsx';
-import SafetyBanner from './components/SafetyBanner.jsx';
 import PatientDashboard from './components/PatientDashboard.jsx';
 import SkinImageUploader from './components/SkinImageUploader.jsx';
 import SymptomQuestionnaire from './components/SymptomQuestionnaire.jsx';
@@ -245,7 +244,6 @@ export default function App() {
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         onLogout={handleLogout}
       />
-      <SafetyBanner />
 
       <main className="container" style={{ padding: '2rem 1.5rem', flex: 1 }}>
 
