@@ -38,6 +38,8 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
 
   useEffect(() => {
     let objectUrl = null;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     const fetchImage = async () => {
       setLoading(true);
@@ -45,8 +47,12 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
       try {
         const res = await fetch(
           apiUrl(`/api/v1/assessments/${assessmentId}/images/${imageId}`),
-          { headers: { 'Authorization': `Bearer ${authToken}` } }
+          {
+            headers: { 'Authorization': `Bearer ${authToken}` },
+            signal: controller.signal
+          }
         );
+        clearTimeout(timeoutId);
 
         if (!res.ok) {
           throw new Error(`Image load failed (HTTP ${res.status})`);
@@ -56,7 +62,12 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
         objectUrl = URL.createObjectURL(blob);
         setBlobUrl(objectUrl);
       } catch (err) {
-        setError(err.message || 'Could not load image');
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          setError('Image request timed out (15s).');
+        } else {
+          setError(err.message || 'Could not load image');
+        }
       } finally {
         setLoading(false);
       }
@@ -70,6 +81,8 @@ function SecureDoctorAssessmentImage({ assessmentId, imageId, authToken, index, 
     }
 
     return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [assessmentId, imageId, authToken]);
@@ -149,8 +162,13 @@ export default function DoctorReviewDetailModal({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
+  const [retryCount, setRetryCount] = useState(0);
+
   useEffect(() => {
     if (!requestId || !authToken) return;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     const fetchDetail = async () => {
       setLoading(true);
@@ -160,8 +178,10 @@ export default function DoctorReviewDetailModal({
 
       try {
         const res = await fetch(apiUrl(`/api/v1/doctor/reviews/${requestId}`), {
-          headers: { 'Authorization': `Bearer ${authToken}` }
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -178,14 +198,24 @@ export default function DoctorReviewDetailModal({
         setRecommendedAction(data.recommended_action || '');
         setOverrideTriage(data.doctor_override_triage || '');
       } catch (err) {
-        setFetchError(err.message || 'Error loading clinical review data.');
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          setFetchError('Connection timed out while loading clinical records. The backend server may be waking up or processing requests.');
+        } else {
+          setFetchError(err.message || 'Error loading clinical review data.');
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchDetail();
-  }, [requestId, authToken]);
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [requestId, authToken, retryCount]);
 
   const handleSaveReview = async (e) => {
     e.preventDefault();
@@ -336,12 +366,27 @@ export default function DoctorReviewDetailModal({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 700 }}>
               <AlertOctagon size={20} />
-              <span>Access Denied or Record Not Found</span>
+              <span>Record Loading Notice</span>
             </div>
-            <p style={{ fontSize: '0.875rem' }}>{fetchError}</p>
-            <button onClick={onClose} className="btn btn-secondary" style={{ marginTop: '1rem' }} type="button">
-              Close
-            </button>
+            <p style={{ fontSize: '0.875rem', lineHeight: '1.4' }}>{fetchError}</p>
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+              <button
+                onClick={() => setRetryCount(c => c + 1)}
+                className="btn btn-primary"
+                type="button"
+                style={{ fontSize: '0.875rem', padding: '0.45rem 1rem' }}
+              >
+                Retry Connection
+              </button>
+              <button
+                onClick={onClose}
+                className="btn btn-secondary"
+                type="button"
+                style={{ fontSize: '0.875rem', padding: '0.45rem 1rem' }}
+              >
+                Close
+              </button>
+            </div>
           </div>
         ) : detail ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
@@ -660,7 +705,25 @@ export default function DoctorReviewDetailModal({
                     </div>
                   )}
 
-                  {/* AI Attention Visualization (Grad-CAM preserved on-demand) */}
+                  {/* AI Attention Visualization (Grad-CAM paused for 512MB RAM stability) */}
+                  {!aiScreening?.gradcam_overlay && (
+                    <div style={{
+                      marginTop: '1rem',
+                      padding: '0.85rem 1rem',
+                      background: '#f8fafc',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: 'var(--radius-sm)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.65rem'
+                    }}>
+                      <Info size={18} color="#64748b" style={{ flexShrink: 0 }} />
+                      <div style={{ fontSize: '0.8rem', color: '#475569' }}>
+                        <strong>Visual heatmap generation (Grad-CAM)</strong> is currently deactivated to ensure server memory stability on this tier. All patient photographs, clinical questionnaire responses, and risk classification confidence scores remain fully accessible.
+                      </div>
+                    </div>
+                  )}
+
                   {aiScreening?.gradcam_overlay && (
                     <div style={{
                       marginTop: '1rem',

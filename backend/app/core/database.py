@@ -133,7 +133,7 @@ def seed_demo_doctor(db_engine=engine) -> None:
     try:
         from sqlalchemy.orm import Session
         from app.models.user import User, DoctorProfile, PatientProfile, UserRole
-        from app.core.security import hash_password
+        from app.core.security import hash_password, verify_password
 
         session = Session(bind=db_engine)
         try:
@@ -163,7 +163,8 @@ def seed_demo_doctor(db_engine=engine) -> None:
                     )
                     session.add(doctor_profile)
                 else:
-                    user.hashed_password = hash_password("Password123!")
+                    if not user.hashed_password or not verify_password("Password123!", user.hashed_password):
+                        user.hashed_password = hash_password("Password123!")
                     user.role = UserRole.DOCTOR.value
                     user.is_active = True
                     user.is_verified = True
@@ -212,7 +213,8 @@ def seed_demo_doctor(db_engine=engine) -> None:
                     )
                     session.add(patient_profile)
                 else:
-                    user.hashed_password = hash_password("Password123!")
+                    if not user.hashed_password or not verify_password("Password123!", user.hashed_password):
+                        user.hashed_password = hash_password("Password123!")
                     user.role = UserRole.PATIENT.value
                     user.is_active = True
                     user.is_verified = True

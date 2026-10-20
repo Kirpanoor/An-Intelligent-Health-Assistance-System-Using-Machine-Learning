@@ -21,6 +21,13 @@ import numpy as np
 from PIL import Image
 import torch
 import torchvision.transforms.functional as TF
+import gc
+
+torch.set_num_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +149,7 @@ def extract_penultimate_embedding(model: torch.nn.Module, img: Image.Image) -> n
     tensor = (TF.to_tensor(cropped) - MEAN) / STD
     tensor = tensor.unsqueeze(0)
 
-    with torch.no_grad():
+    with torch.inference_mode():
         if hasattr(model, "features") and hasattr(model, "classifier"):
             # MobileNetV3-Small
             feat = model.features(tensor)
@@ -165,8 +172,11 @@ def extract_penultimate_embedding(model: torch.nn.Module, img: Image.Image) -> n
             raise ValueError("Unsupported model architecture for embedding extraction")
 
         emb = emb / (torch.norm(emb, dim=1, keepdim=True) + 1e-7)
+        res = emb.cpu().numpy()[0]
 
-    return emb.cpu().numpy()[0]
+    del tensor
+    gc.collect()
+    return res
 
 
 def check_domain_similarity(

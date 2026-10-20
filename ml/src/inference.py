@@ -28,6 +28,14 @@ from typing import Optional
 
 import numpy as np
 import torch
+import gc
+
+# Ensure strict single-thread tensor operations for 512MB RAM stability
+torch.set_num_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass
 
 # ── Project paths ─────────────────────────────────────────────────────────────
 _ML_SRC   = Path(__file__).resolve().parent
@@ -160,15 +168,18 @@ def _load_model() -> tuple[Optional[torch.nn.Module], Optional[dict]]:
         # Load class names from class_names.json if available
         CLASS_NAMES = _get_class_names()
 
-        # Resolve arch from saved metadata
-        arch = DEFAULT_ARCH
-        if CHECKPOINT_PATH.exists():
-            ckpt_peek = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
-            arch = ckpt_peek.get("arch", DEFAULT_ARCH)
+        # Load checkpoint once into memory, initialize architecture, and apply weights
+        ckpt = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=False)
+        arch = ckpt.get("arch", DEFAULT_ARCH)
 
         model = build_model(arch=arch, num_classes=NUM_CLASSES, pretrained=False)
-        model, meta = load_checkpoint(model, CHECKPOINT_PATH, device="cpu")
+        model.load_state_dict(ckpt["model_state_dict"])
+        model.to("cpu")
         model.eval()
+
+        meta = {k: v for k, v in ckpt.items() if k != "model_state_dict"}
+        del ckpt
+        gc.collect()
 
         # Augment meta with training_config if missing version
         if meta and not meta.get("model_version"):
@@ -330,7 +341,7 @@ def predict(
 
     # ── Inference ─────────────────────────────────────────────────────────────
     try:
-        with torch.no_grad():
+        with torch.inference_mode():
             logits = model(input_tensor)                    # (1, 6)
             probs  = torch.softmax(logits, dim=1)[0]       # (6,)
     except Exception as exc:
@@ -344,9 +355,14 @@ def predict(
             disclaimer=_DISCLAIMER,
             error_message=f"Model inference failed: {exc}",
         )
+    finally:
+        del input_tensor
+        gc.collect()
 
     # ── Build probability dict ────────────────────────────────────────────────
-    probs_np = probs.numpy().astype(float)
+    probs_np = probs.cpu().numpy().astype(float)
+    del probs, logits
+    gc.collect()
     class_probabilities = {
         name: round(float(p), 4)
         for name, p in zip(CLASS_NAMES, probs_np)

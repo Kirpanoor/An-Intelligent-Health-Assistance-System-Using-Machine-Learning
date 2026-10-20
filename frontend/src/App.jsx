@@ -8,6 +8,7 @@ import AssessmentHistory from './components/AssessmentHistory.jsx';
 import DoctorPortal from './components/DoctorPortal.jsx';
 import AdminPortalPreview from './components/AdminPortalPreview.jsx';
 import AuthModal from './components/AuthModal.jsx';
+import { AlertOctagon } from 'lucide-react';
 import { apiUrl } from './apiConfig.js';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
     }
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
   // Skin Images State (1 to 3 images)
   const [images, setImages] = useState([]);
@@ -140,6 +142,7 @@ export default function App() {
       elevation_change: null,
       additional_notes: ''
     });
+    setSubmitError(null);
   };
 
   // Check if any uploaded image failed optical check
@@ -186,6 +189,10 @@ export default function App() {
     }
 
     setIsSubmitting(true);
+    setSubmitError(null);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     try {
       const formData = new FormData();
@@ -214,18 +221,26 @@ export default function App() {
           'Authorization': `Bearer ${authToken}`
         },
         body: formData,
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.detail || 'Assessment creation failed on server.');
+        throw new Error(errData.detail || `Assessment creation failed on server (HTTP ${response.status}).`);
       }
 
       const result = await response.json();
       setAssessmentResult(result);
+      setSubmitError(null);
       resetForm();
     } catch (err) {
-      alert(`Assessment Submission Note: ${err.message}`);
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setSubmitError('The assessment submission timed out (45s). The server may still have processed your record. Please check your Assessment History tab first to verify whether it was saved before attempting to resubmit.');
+      } else {
+        setSubmitError(`${err.message || 'Connection lost'}. If the request failed midway, please check your Assessment History before resubmitting to prevent duplicate records.`);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -290,6 +305,44 @@ export default function App() {
                     ← Back to Dashboard
                   </button>
                 </div>
+
+                {submitError && (
+                  <div style={{
+                    background: '#fff1f2',
+                    border: '1px solid #fecdd3',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '1.25rem',
+                    marginBottom: '1.5rem',
+                    color: '#9f1239'
+                  }}>
+                    <div style={{ fontWeight: 700, marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <AlertOctagon size={18} />
+                      <span>Submission Notice</span>
+                    </div>
+                    <p style={{ fontSize: '0.875rem', marginBottom: '0.75rem', lineHeight: '1.4' }}>{submitError}</p>
+                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => {
+                          setSubmitError(null);
+                          setActivePatientTab('HISTORY');
+                        }}
+                        className="btn btn-primary"
+                        type="button"
+                        style={{ fontSize: '0.825rem', padding: '0.4rem 0.85rem' }}
+                      >
+                        Check Assessment History
+                      </button>
+                      <button
+                        onClick={() => setSubmitError(null)}
+                        className="btn btn-secondary"
+                        type="button"
+                        style={{ fontSize: '0.825rem', padding: '0.4rem 0.85rem' }}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <div style={{
                   display: 'grid',

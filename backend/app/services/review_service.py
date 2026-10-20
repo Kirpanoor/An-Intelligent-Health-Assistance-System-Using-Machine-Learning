@@ -267,8 +267,8 @@ def build_doctor_review_detail(referral: Referral, db: Session) -> DoctorReviewD
     patient_gender = patient.gender if patient else None
     patient_dob = patient.date_of_birth if patient else None
 
-    # On-demand Grad-CAM attention visualization generated strictly for authorized doctor review
-    assessment_detail = build_assessment_detail(referral.assessment, db, include_gradcam=True)
+    # Grad-CAM disabled on doctor review to maintain strict <512MB RAM stability for presentation
+    assessment_detail = build_assessment_detail(referral.assessment, db, include_gradcam=False)
     
     red_flags = assessment_detail.safety.red_flag_reasons
     is_urgent_or_emergency = assessment_detail.safety.triage_level in [

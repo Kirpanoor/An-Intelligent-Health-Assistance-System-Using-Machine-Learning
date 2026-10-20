@@ -10,12 +10,14 @@ Skin Health Assessment endpoints:
 
 import os
 import io
+import gc
 import json
 import uuid
 import hashlib
 import datetime
 from datetime import timezone
 from typing import List, Optional
+from PIL import Image
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status, UploadFile, File, Form
 from fastapi.responses import FileResponse
@@ -206,6 +208,18 @@ async def create_assessment(
                 detail=f"Image {idx + 1} exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB}MB."
             )
 
+        # Downsample extremely large camera captures (>1280px) to prevent memory spikes in 512MB RAM
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as pil_img:
+                if pil_img.width > 1280 or pil_img.height > 1280:
+                    pil_img.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+                    out_buf = io.BytesIO()
+                    save_fmt = "PNG" if ext == "png" else "JPEG"
+                    pil_img.save(out_buf, format=save_fmt, quality=90)
+                    raw_bytes = out_buf.getvalue()
+        except Exception:
+            pass
+
         # Run physical optical quality check
         check_res = SafetyEngine.detailed_image_check(raw_bytes)
         if not check_res["quality_passed"]:
@@ -234,6 +248,7 @@ async def create_assessment(
     # 4. Run real ML inference on primary validated image (Standard fast inference)
     primary_image_bytes = validated_image_data[0]["bytes"]
     inf_result = MLService.run_inference(primary_image_bytes, include_gradcam=False)
+    gc.collect()
 
     # 5. Construct and evaluate symptoms with deterministic safety engine
     symptoms_input = SymptomQuestionnaireInput(
@@ -666,11 +681,23 @@ async def evaluate_safety(
     if image is not None:
         try:
             content = await image.read()
+            # Downsample if excessive (>1280px)
+            try:
+                with Image.open(io.BytesIO(content)) as pil_img:
+                    if pil_img.width > 1280 or pil_img.height > 1280:
+                        pil_img.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+                        out_buf = io.BytesIO()
+                        pil_img.save(out_buf, format="JPEG", quality=90)
+                        content = out_buf.getvalue()
+            except Exception:
+                pass
+
             passed, note, _ = SafetyEngine.check_image_quality(content)
             quality_passed = passed
             quality_notes = note
             if quality_passed:
                 inf_res = MLService.run_inference(content)
+                gc.collect()
                 pred_detail = MLService.build_prediction_detail(pred_record=None, inference_result=inf_res)
                 model_version = inf_res.model_version or model_version
                 if inf_res.status == "ok":

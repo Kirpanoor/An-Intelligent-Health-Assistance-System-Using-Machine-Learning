@@ -1,3 +1,25 @@
+import os
+import gc
+
+# ── Presentation-Critical 512MB RAM Optimization ─────────────────────────────
+# Restrict numerical libraries to a single execution thread to prevent multi-core
+# thread-pool allocation overhead on cloud container environments.
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
+try:
+    import torch
+    torch.set_num_threads(1)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
+except ImportError:
+    pass
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
@@ -11,6 +33,7 @@ import app.models  # noqa: F401
 Base.metadata.create_all(bind=engine)
 ensure_schema_compatibility(engine)
 seed_demo_doctor(engine)
+gc.collect()
 
 
 app = FastAPI(
