@@ -24,6 +24,7 @@ from app.schemas.review import (
     DoctorReviewDetailResponse,
 )
 from app.services.ml_service import MLService
+from app.services.safety_engine import SafetyEngine
 
 
 def build_assessment_detail(
@@ -123,6 +124,17 @@ def build_assessment_detail(
         model_prediction = None
         calibrated_confidence = None
 
+    pred_code = None
+    if pred_record and not pred_record.is_uncertain and pred_record.predicted_class != "INCONCLUSIVE":
+        pred_code = pred_record.predicted_class
+
+    guidance_data = SafetyEngine.build_clinical_screening_guidance(
+        symptoms=assessment.symptoms,
+        predicted_class=pred_code,
+        triage_level=triage_enum,
+        red_flag_reasons=red_flag_reasons,
+    )
+
     return SkinAssessmentDetail(
         id=assessment.id,
         patient_id=assessment.patient_id,
@@ -151,6 +163,11 @@ def build_assessment_detail(
         ],
         symptoms=symptoms_detail,
         created_at=assessment.created_at.isoformat(),
+        pattern_explanation=guidance_data["pattern_explanation"],
+        symptoms_considered=guidance_data["symptoms_considered"],
+        structured_guidance=guidance_data["structured_guidance"],
+        precautions=guidance_data["precautions"],
+        recommended_next_step=guidance_data["recommended_next_step"],
     )
 
 

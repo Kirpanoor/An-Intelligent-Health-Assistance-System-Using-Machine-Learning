@@ -390,6 +390,13 @@ async def create_assessment(
         inference_result=inf_result
     )
 
+    screening_guidance = SafetyEngine.build_clinical_screening_guidance(
+        symptoms=symptoms_input,
+        predicted_class=inf_result.predicted_class if inf_result.status == "ok" else None,
+        triage_level=safety_summary.triage_level,
+        red_flag_reasons=safety_summary.red_flag_reasons,
+    )
+
     return SkinAssessmentDetail(
         id=assessment.id,
         patient_id=assessment.patient_id,
@@ -429,7 +436,12 @@ async def create_assessment(
             additional_notes=db_symptoms.additional_notes,
             created_at=db_symptoms.created_at.isoformat()
         ),
-        created_at=assessment.created_at.isoformat()
+        created_at=assessment.created_at.isoformat(),
+        pattern_explanation=screening_guidance["pattern_explanation"],
+        symptoms_considered=screening_guidance["symptoms_considered"],
+        structured_guidance=screening_guidance["structured_guidance"],
+        precautions=screening_guidance["precautions"],
+        recommended_next_step=screening_guidance["recommended_next_step"],
     )
 
 

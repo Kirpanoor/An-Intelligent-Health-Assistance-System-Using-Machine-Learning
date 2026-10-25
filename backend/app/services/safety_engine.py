@@ -1,7 +1,7 @@
 import io
 import sys
 from pathlib import Path
-from typing import Tuple, List, Optional
+from typing import Tuple, List, Optional, Any, Dict
 import numpy as np
 from PIL import Image
 from app.config import settings
@@ -524,3 +524,213 @@ class SafetyEngine:
             referral_guidance="Schedule a routine in-person consultation or share this record with your physician.",
             clinical_disclaimer="This educational screening summary should be reviewed by a qualified healthcare professional."
         )
+
+    CLASS_EXPLANATIONS = {
+        "BCC": (
+            "Visual features in the image exhibit patterns associated with Basal Cell Carcinoma. "
+            "This is an automated visual finding from MobileNetV3-Small, NOT a confirmed medical diagnosis or biopsy result. "
+            "Basal cell patterns typically develop slowly on sun-exposed skin. A qualified dermatologist should examine this spot in person."
+        ),
+        "SCC": (
+            "Visual features in the image exhibit patterns associated with Squamous Cell Carcinoma. "
+            "This is an automated visual finding from MobileNetV3-Small, NOT a confirmed medical diagnosis. "
+            "Squamous cell patterns often present as scaly, rough, or persistent crusted areas. Clinical evaluation by a physician or dermatologist is recommended."
+        ),
+        "ACK": (
+            "Visual features in the image resemble Actinic Keratosis (rough, scaly patches commonly resulting from cumulative sun exposure). "
+            "This is an educational visual estimate, NOT a confirmed clinical diagnosis. "
+            "An in-person dermatological evaluation is advised to determine appropriate observation or management."
+        ),
+        "SEK": (
+            "Visual features in the image resemble Seborrheic Keratosis (common, typically benign non-cancerous skin growths). "
+            "This is an educational visual estimate, NOT a confirmed medical diagnosis. "
+            "While this pattern is generally low-risk, automated screening cannot confirm benign status or rule out co-existing changes. "
+            "Have any new, irritated, or changing spots verified by a doctor."
+        ),
+        "MEL": (
+            "Visual features in the image show atypical characteristics that correspond to a Melanoma pattern. "
+            "This automated screening is NOT a confirmed diagnosis, but early clinical detection is vital. "
+            "Prompt in-person evaluation by a dermatologist with professional dermoscopy is strongly recommended."
+        ),
+        "NEV": (
+            "Visual features in the image resemble a common melanocytic Nevus (mole). "
+            "This is an educational visual estimate, NOT a confirmed clinical diagnosis. "
+            "Most moles are benign and harmless, but regular self-monitoring for any changes in size, shape, or color (ABCDE criteria) remains recommended."
+        ),
+        "INCONCLUSIVE": (
+            "The automated screening model was unable to classify the image into a specific pattern with sufficient confidence (threshold 60%). "
+            "This is an educational screening support result, NOT a confirmed clinical diagnosis. "
+            "Skin imagery can be inconclusive due to lighting, angle, or subtle visual contrast. "
+            "An in-person clinical examination is recommended if you have any concern about the spot."
+        ),
+    }
+
+    @classmethod
+    def build_clinical_screening_guidance(
+        cls,
+        symptoms: Optional[Any],
+        predicted_class: Optional[str] = None,
+        triage_level: Optional[Any] = None,
+        red_flag_reasons: Optional[List[str]] = None,
+    ) -> dict:
+        """
+        Synthesizes symptom-aware guidance, curated pattern explanations,
+        structured conservative precautions, and recommended next steps.
+
+        Guarantees:
+        - Image prediction is derived exclusively from MobileNetV3-Small.
+        - Symptoms are evaluated through deterministic safety rules.
+        - Symptom red flags strictly override lower-risk image patterns to prevent false reassurance.
+        - Negligible CPU/memory impact (pure dictionary lookups and conditional formatting).
+        """
+        def _get_val(name: str, default: Any = None) -> Any:
+            if symptoms is None:
+                return default
+            if isinstance(symptoms, dict):
+                return symptoms.get(name, default)
+            val = getattr(symptoms, name, default)
+            if hasattr(val, "value"):
+                return val.value
+            return val
+
+        triage_str = triage_level.value if hasattr(triage_level, "value") else str(triage_level or "ROUTINE_CONSULTATION")
+        r_flags = list(red_flag_reasons or [])
+        has_red_flags = len(r_flags) > 0 or triage_str in ["EMERGENCY_IMMEDIATE", "URGENT_REFERRAL"]
+
+        # 1. Pattern Explanation
+        code = (predicted_class or "").upper()
+        if code not in cls.CLASS_EXPLANATIONS:
+            code = "INCONCLUSIVE"
+        pattern_explanation = cls.CLASS_EXPLANATIONS[code]
+
+        # 2. Symptoms Considered Summary
+        symptoms_considered: List[str] = []
+
+        bleeding = _get_val("spontaneous_bleeding", "NOT_SURE")
+        if bleeding == "YES":
+            symptoms_considered.append("Spontaneous Bleeding: Yes — bleeding without physical trauma reported (clinical warning sign)")
+        elif bleeding == "NOT_SURE":
+            symptoms_considered.append("Spontaneous Bleeding: Not Sure — physical clinical inspection advised")
+        else:
+            symptoms_considered.append("Spontaneous Bleeding: No spontaneous bleeding reported")
+
+        pain_not_sure = bool(_get_val("pain_not_sure", False))
+        pain_score = int(_get_val("pain_score", 0) or 0)
+        if pain_not_sure:
+            symptoms_considered.append("Pain Assessment: Patient unsure of pain rating")
+        elif pain_score >= 8:
+            symptoms_considered.append(f"Pain Level: Severe acute pain ({pain_score}/10) reported (emergency sign)")
+        elif pain_score >= 5:
+            symptoms_considered.append(f"Pain Level: Moderate localized pain ({pain_score}/10) reported")
+        elif pain_score > 0:
+            symptoms_considered.append(f"Pain Level: Mild localized tenderness ({pain_score}/10) reported")
+        else:
+            symptoms_considered.append("Pain Level: None reported (0/10)")
+
+        growth = _get_val("rapid_growth_or_change", "NOT_SURE")
+        if growth == "YES":
+            symptoms_considered.append("Rapid Growth / Change: Yes — rapid enlargement or shape/color change reported (clinical warning sign)")
+        elif growth == "NOT_SURE":
+            symptoms_considered.append("Rapid Growth / Change: Not Sure — historical comparison advised")
+        else:
+            symptoms_considered.append("Rapid Growth / Change: No rapid growth or change reported")
+
+        elevation = _get_val("elevation_change", "NOT_SURE")
+        if elevation == "YES":
+            symptoms_considered.append("Elevation Change: Yes — spot became newly raised or bumpy")
+        elif elevation == "NOT_SURE":
+            symptoms_considered.append("Elevation Change: Not Sure of texture change")
+        else:
+            symptoms_considered.append("Elevation Change: No new elevation reported")
+
+        itching = _get_val("itching", "NOT_SURE")
+        if itching == "YES":
+            symptoms_considered.append("Itching: Yes — active itching or irritation reported")
+        elif itching == "NOT_SURE":
+            symptoms_considered.append("Itching: Not Sure / intermittent irritation")
+        else:
+            symptoms_considered.append("Itching: No itching reported")
+
+        duration_not_sure = bool(_get_val("duration_not_sure", False))
+        duration_weeks = _get_val("duration_weeks", None)
+        if duration_not_sure:
+            symptoms_considered.append("Duration: Unsure of onset timeline")
+        elif duration_weeks is not None:
+            symptoms_considered.append(f"Duration: Present for approximately {duration_weeks} week(s)")
+
+        # 3. Symptom-Aware Guidance Combining Image + Symptoms
+        structured_guidance: List[str] = [
+            "Assessment Process: IMAGE evaluated by MobileNetV3-Small classifier • SYMPTOMS evaluated by deterministic clinical safety rules."
+        ]
+
+        if has_red_flags:
+            structured_guidance.append(
+                "CLINICAL SAFETY PRIORITY: Reported symptom warning signs (such as active bleeding, rapid morphological changes, or acute pain) require direct medical evaluation regardless of image screening results."
+            )
+            if code in ["NEV", "SEK"]:
+                structured_guidance.append(
+                    "SAFETY RULE OVERRIDE: Although the visual model identified a common lower-risk pattern, your reported symptoms are clinical red flags. Lower-risk visual patterns do NOT rule out evolving pathology. Symptom safety rules strictly override photographic patterns."
+                )
+            else:
+                structured_guidance.append(
+                    "Both the visual screening pattern and your reported symptoms indicate the need for a prompt in-person clinical evaluation by a medical doctor."
+                )
+        else:
+            if code in ["MEL", "BCC", "SCC"]:
+                structured_guidance.append(
+                    "The visual classifier identified patterns commonly associated with potentially significant skin lesions. Even in the absence of severe symptoms, prompt clinical dermoscopic examination is strongly advised."
+                )
+            elif code == "ACK":
+                structured_guidance.append(
+                    "The visual pattern suggests actinic skin changes. A dermatologist can inspect the spot to recommend appropriate monitoring, sun protection, or preventative care."
+                )
+            elif code in ["NEV", "SEK"]:
+                structured_guidance.append(
+                    "The visual pattern corresponds to common non-malignant skin features, and no urgent clinical warning signs were reported. Continue standard self-monitoring."
+                )
+            else:
+                structured_guidance.append(
+                    "Because automated visual screening was inconclusive, guidance is driven primarily by reported symptoms and general skin observation practices."
+                )
+
+        if itching == "YES":
+            structured_guidance.append(
+                "Avoid scratching, picking, or rubbing the lesion. Mechanical irritation can introduce secondary infection or alter the surface appearance."
+            )
+        if elevation == "YES":
+            structured_guidance.append(
+                "New elevation or textural change indicates structural evolution. Document with close-up photos and have a doctor examine it."
+            )
+        if pain_score >= 5:
+            structured_guidance.append(
+                "Active discomfort or localized pain is atypical for resting benign moles. Protect the area from friction and seek medical advice."
+            )
+
+        # 4. Structured Conservative Precautions
+        precautions = [
+            "Self-Monitoring: Perform regular self-checks using ABCDE criteria (Asymmetry, Border irregularity, Color variegation, Diameter > 6mm, Evolving size/shape).",
+            "Photo Tracking: Take clear, well-lit reference photos once a month under identical lighting to detect any subtle changes.",
+            "Avoid Irritation: Do not scratch, pick, or attempt to remove the spot with unprescribed home remedies, acids, or over-the-counter chemical removers.",
+            "Sun Protection: Apply broad-spectrum sunscreen (SPF 30+) daily to exposed skin and avoid direct peak sun exposure.",
+            "When to Seek Immediate Care: Seek prompt medical attention if you observe active bleeding, rapid growth, spreading redness, ulceration, or increasing pain.",
+        ]
+
+        # 5. Recommended Next Step
+        if triage_str == "EMERGENCY_IMMEDIATE":
+            rec_step = "Seek immediate in-person medical evaluation at an urgent care or emergency facility."
+        elif triage_str == "URGENT_REFERRAL":
+            rec_step = "Arrange a prompt in-person consultation with a dermatologist or qualified healthcare professional."
+        elif triage_str == "INCONCLUSIVE_REVIEW":
+            rec_step = "Schedule an in-person clinical examination with a dermatologist or healthcare provider for dermoscopic evaluation."
+        elif triage_str == "MONITOR_AND_TRACK":
+            rec_step = "Continue regular self-monitoring at home with monthly photos; consult a physician if any new changes occur."
+        else:
+            rec_step = "Schedule a routine consultation with a healthcare professional or share this record with your doctor at your next visit."
+
+        return {
+            "pattern_explanation": pattern_explanation,
+            "symptoms_considered": symptoms_considered,
+            "structured_guidance": structured_guidance,
+            "precautions": precautions,
+            "recommended_next_step": rec_step,
+        }
