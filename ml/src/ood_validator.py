@@ -99,6 +99,8 @@ def check_dermal_chromatic_content(img: Image.Image, min_fraction: Optional[floa
 
     try:
         rgb = img.convert("RGB")
+        if rgb.width > 512 or rgb.height > 512:
+            rgb.thumbnail((512, 512), Image.Resampling.BILINEAR)
         arr = np.array(rgb, dtype=np.float32)
         R, G, B = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
 
@@ -117,6 +119,8 @@ def check_dermal_chromatic_content(img: Image.Image, min_fraction: Optional[floa
         )
 
         skin_fraction = float(np.mean(is_skin))
+        del arr, Cb, Cr, is_skin
+        gc.collect()
 
         if skin_fraction < threshold:
             return (
@@ -282,6 +286,9 @@ def validate_skin_lesion_suitability(
             "skin_fraction": 0.0,
             "domain_similarity": 0.0
         }
+
+    if img.width > 1280 or img.height > 1280:
+        img.thumbnail((1280, 1280), Image.Resampling.BILINEAR)
 
     # Gate 2: Dermal Tissue Presence
     skin_passed, skin_frac, skin_msg = check_dermal_chromatic_content(img)

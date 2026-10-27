@@ -17,7 +17,10 @@ import hashlib
 import datetime
 from datetime import timezone
 from typing import List, Optional
+import logging
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status, UploadFile, File, Form
 from fastapi.responses import FileResponse
@@ -102,13 +105,40 @@ async def precheck_image(
             detail=f"Failed to read image file: {str(e)}"
         )
 
+    if not content or len(content) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded image file is empty."
+        )
+
     if len(content) > settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"File exceeds maximum allowed size of {settings.MAX_UPLOAD_SIZE_MB}MB."
         )
 
-    check_res = SafetyEngine.detailed_image_check(content)
+    # Downsample extremely large camera captures (>1280px) to prevent memory spikes in 512MB RAM
+    try:
+        with Image.open(io.BytesIO(content)) as pil_img:
+            if pil_img.width > 1280 or pil_img.height > 1280:
+                pil_img.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+                out_buf = io.BytesIO()
+                save_fmt = "PNG" if pil_img.format == "PNG" else "JPEG"
+                pil_img.save(out_buf, format=save_fmt, quality=90)
+                content = out_buf.getvalue()
+    except Exception:
+        pass
+
+    try:
+        check_res = SafetyEngine.detailed_image_check(content)
+    except Exception as exc:
+        logger.error(f"Image precheck failed unexpectedly: {exc}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Image quality pre-check failed: {str(exc)}"
+        )
+    finally:
+        gc.collect()
 
     return ImageQualityCheckResponse(
         quality_passed=check_res["quality_passed"],
@@ -202,11 +232,23 @@ async def create_assessment(
                 detail=f"Image {idx + 1} could not be read: {str(e)}"
             )
 
+        if not raw_bytes or len(raw_bytes) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Image {idx + 1} is empty."
+            )
+
         if len(raw_bytes) > settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Image {idx + 1} exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB}MB."
             )
+
+        ext = "jpg"
+        if img_file.filename and "." in img_file.filename:
+            raw_ext = img_file.filename.rsplit(".", 1)[1].lower()
+            if raw_ext in ["jpeg", "jpg", "png"]:
+                ext = raw_ext
 
         # Downsample extremely large camera captures (>1280px) to prevent memory spikes in 512MB RAM
         try:
@@ -221,7 +263,15 @@ async def create_assessment(
             pass
 
         # Run physical optical quality check
-        check_res = SafetyEngine.detailed_image_check(raw_bytes)
+        try:
+            check_res = SafetyEngine.detailed_image_check(raw_bytes)
+        except Exception as exc:
+            logger.error(f"Image {idx + 1} validation failed unexpectedly: {exc}", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Image {idx + 1} could not be validated: {str(exc)}"
+            )
+
         if not check_res["quality_passed"]:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -229,11 +279,6 @@ async def create_assessment(
             )
 
         file_hash = hashlib.md5(raw_bytes).hexdigest()
-        ext = "jpg"
-        if img_file.filename and "." in img_file.filename:
-            raw_ext = img_file.filename.rsplit(".", 1)[1].lower()
-            if raw_ext in ["jpeg", "jpg", "png"]:
-                ext = raw_ext
 
         validated_image_data.append({
             "bytes": raw_bytes,

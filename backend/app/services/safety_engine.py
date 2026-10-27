@@ -1,4 +1,5 @@
 import io
+import gc
 import sys
 from pathlib import Path
 from typing import Tuple, List, Optional, Any, Dict
@@ -111,14 +112,13 @@ class SafetyEngine:
         if arr.shape[0] < 3 or arr.shape[1] < 3:
             return 0.0, 0.0, 0.0
 
-        laplacian = (
-            arr[:-2, 1:-1] +
-            arr[2:, 1:-1] +
-            arr[1:-1, :-2] +
-            arr[1:-1, 2:] -
-            4 * arr[1:-1, 1:-1]
-        )
+        laplacian = np.empty((arr.shape[0] - 2, arr.shape[1] - 2), dtype=np.float32)
+        np.add(arr[:-2, 1:-1], arr[2:, 1:-1], out=laplacian)
+        np.add(laplacian, arr[1:-1, :-2], out=laplacian)
+        np.add(laplacian, arr[1:-1, 2:], out=laplacian)
+        laplacian -= 4.0 * arr[1:-1, 1:-1]
         global_var = float(np.var(laplacian))
+        del laplacian
 
         h, w = arr.shape
         # Central ROI: central 60% of the image (y: 20%-80%, x: 20%-80%)
@@ -127,14 +127,13 @@ class SafetyEngine:
         center_roi = arr[cy1:cy2, cx1:cx2]
 
         if center_roi.shape[0] >= 3 and center_roi.shape[1] >= 3:
-            center_lap = (
-                center_roi[:-2, 1:-1] +
-                center_roi[2:, 1:-1] +
-                center_roi[1:-1, :-2] +
-                center_roi[1:-1, 2:] -
-                4 * center_roi[1:-1, 1:-1]
-            )
+            center_lap = np.empty((center_roi.shape[0] - 2, center_roi.shape[1] - 2), dtype=np.float32)
+            np.add(center_roi[:-2, 1:-1], center_roi[2:, 1:-1], out=center_lap)
+            np.add(center_lap, center_roi[1:-1, :-2], out=center_lap)
+            np.add(center_lap, center_roi[1:-1, 2:], out=center_lap)
+            center_lap -= 4.0 * center_roi[1:-1, 1:-1]
             center_var = float(np.var(center_lap))
+            del center_lap
         else:
             center_var = global_var
 
@@ -145,14 +144,13 @@ class SafetyEngine:
         for r, c in central_coords:
             tile = arr[r * th:(r + 1) * th, c * tw:(c + 1) * tw]
             if tile.shape[0] >= 3 and tile.shape[1] >= 3:
-                t_lap = (
-                    tile[:-2, 1:-1] +
-                    tile[2:, 1:-1] +
-                    tile[1:-1, :-2] +
-                    tile[1:-1, 2:] -
-                    4 * tile[1:-1, 1:-1]
-                )
+                t_lap = np.empty((tile.shape[0] - 2, tile.shape[1] - 2), dtype=np.float32)
+                np.add(tile[:-2, 1:-1], tile[2:, 1:-1], out=t_lap)
+                np.add(t_lap, tile[1:-1, :-2], out=t_lap)
+                np.add(t_lap, tile[1:-1, 2:], out=t_lap)
+                t_lap -= 4.0 * tile[1:-1, 1:-1]
                 c_tiles.append(float(np.var(t_lap)))
+                del t_lap
 
         if c_tiles:
             c_tiles.sort(reverse=True)
@@ -187,19 +185,25 @@ class SafetyEngine:
                 if width < 150 or height < 150:
                     return False, f"Resolution too low ({width}x{height}px). Minimum 150x150 required.", 0.0
 
-                # Convert to grayscale for optical metrics
+                # Convert to grayscale for optical metrics (downsample if excessive to preserve 512MB RAM)
+                if img.width > 1280 or img.height > 1280:
+                    img.thumbnail((1280, 1280), Image.Resampling.BILINEAR)
                 gray = img.convert("L")
                 arr = np.array(gray, dtype=np.float32)
 
                 # 1. Illumination Bounds
                 mean_brightness = float(np.mean(arr))
                 if mean_brightness < 30.0:
+                    del gray, arr
                     return False, "Image is underexposed (too dark). Retake photo under adequate illumination.", 0.0
                 if mean_brightness > 235.0:
+                    del gray, arr
                     return False, "Image is severely overexposed/washed out. Avoid direct flash glare.", 0.0
 
                 # 2. Focus / Blur Detection (Multi-region Laplacian variance with anti-bypass guard)
                 effective_sharpness, lesion_sharpness, global_var = cls._calculate_sharpness_metrics(arr)
+                del gray, arr
+                gc.collect()
 
                 if effective_sharpness < settings.LAPLACIAN_BLUR_THRESHOLD:
                     return (
@@ -265,6 +269,8 @@ class SafetyEngine:
                 fmt = img.format
                 width, height = img.size
                 rgb_img = img.convert("RGB")
+                if rgb_img.width > 1280 or rgb_img.height > 1280:
+                    rgb_img.thumbnail((1280, 1280), Image.Resampling.BILINEAR)
         except Exception as exc:
             return {
                 "quality_passed": False,
@@ -322,6 +328,7 @@ class SafetyEngine:
         mean_brightness = float(np.mean(arr))
 
         if mean_brightness < 30.0:
+            del gray, arr
             return {
                 "quality_passed": False,
                 "quality_notes": "Image is underexposed (too dark). Retake photo under adequate illumination.",
@@ -339,6 +346,7 @@ class SafetyEngine:
             }
 
         if mean_brightness > 235.0:
+            del gray, arr
             return {
                 "quality_passed": False,
                 "quality_notes": "Image is severely overexposed/washed out. Avoid direct flash glare.",
@@ -356,6 +364,8 @@ class SafetyEngine:
             }
 
         effective_sharpness, lesion_sharpness, global_var = cls._calculate_sharpness_metrics(arr)
+        del gray, arr
+        gc.collect()
 
         if effective_sharpness < settings.LAPLACIAN_BLUR_THRESHOLD:
             return {
